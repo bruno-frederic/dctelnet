@@ -809,7 +809,8 @@ address 'DCTELNET.1'
 
 @{b}Bug Fixes:@{ub}
 
-- - -
+- -
+- No more freeze when waiting for network data returns an error (#89)
 
 @{b}Internal Improvements@{ub}
 
