@@ -85,11 +85,6 @@ ifeq ($(MAKECMDGOALS),build)
   endif
 endif
 
-# Submodules must be checked out before anything else can be built.
-ifeq (,$(wildcard third_party/retro32-term/term-engine.c))
-  $(error third_party/retro32-term/term-engine.c is missing. Run 'git submodule update --init --recursive')
-endif
-
 ifeq ($(OS),Windows_NT)
 #    Windows-specific: PowerShell accepts '/' as path separator which eases cross-platform Makefile,
 #    but disallows backslash line continuation. Thus, all commands MUST fit on a SINGLE line.
@@ -289,6 +284,16 @@ else
 	-ls -ln ../.. | head
 endif
 	@echo ---
+
+.PHONY: check-submodules
+all 68000 68020 docker-debug docker-release package build tests install: | check-submodules
+check-submodules:
+	$(eval OUTPUT := $(shell git submodule status --recursive))
+	$(eval OUTDATED := $(filter +% -% U%, $(OUTPUT)))
+	$(if $(OUTDATED), \
+		$(error Submodules are not up to date, run: "git submodule update --init --recursive"), \
+		$(info  OK: all submodules are up to date) \
+	)
 
 LIBS := -lamiga     # needed for NewObject() in guis.c. It is a varargs stub for NewObjectA().
 
