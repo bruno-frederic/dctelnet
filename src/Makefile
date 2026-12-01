@@ -169,7 +169,7 @@ $(INSTALLDIR):
 
 install: $(TARGET_EXE) | $(INSTALLDIR)
 	@echo "------------- $@ $^ --------------------"
-	cp $(TARGET_EXE) $(INSTALLDIR)
+	cp $(TARGET_EXE) $(INSTALLDIR)/$(TARGET)
 
 
 clean: 68000_clean 68020_clean

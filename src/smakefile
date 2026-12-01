@@ -126,8 +126,8 @@ $(OBJDIR):
 install:
 	@echo "------------- Installing debug binaries --------------------"
 	MAKEDIR "$(INSTALLDIR)" ALL
-	COPY RAM:build/sasc-68000-debug/$(TARGET).68000 TO "$(INSTALLDIR)" CLONE
-	COPY RAM:build/sasc-68020-debug/$(TARGET).68020 TO "$(INSTALLDIR)" CLONE
+	COPY RAM:build/sasc-68000-debug/$(TARGET).68000 TO "$(INSTALLDIR)/$(TARGET)" CLONE
+	COPY RAM:build/sasc-68020-debug/$(TARGET).68020 TO "$(INSTALLDIR)/$(TARGET)" CLONE
 
 
 clean: clean_release clean_debug
