@@ -163,7 +163,7 @@ SRCS       := DCTelnet.c connect.c guis.c Xfer.c Xem_wrapper.c requesters.c util
               petscii_screencode.c petscii_fallback.c petscii_keymap.c petscii_dispatch.c site_prefs.c palette.c \
               screenfont.c progdir.c shipped.c listsel.c textedit.c dsr.c keys.c clip.c charset.c ansiscan.c ticks.c waitfor.c rexxcmd.c rlogin.c ansimusic.c sound.c booklist.c sshconn.c knownhosts.c connectaddr.c
 DEPS       := abook.h connect.h DCTelnet.h DCTelnet-debug.h DCTelnet-protocol.h third_party/retro32-term/term-engine.c edit.h fkey.h guis.h Xfer.h Xem_wrapper.h requesters.h utils.h prefs.h prefs_file.h site_prefs.h palette.h screenfont.h progdir.h shipped.h listsel.h textedit.h dsr.h keys.h clip.h charset.h ansiscan.h ticks.h waitfor.h rexxcmd.h rlogin.h ansimusic.h sound.h booklist.h sshconn.h knownhosts.h sshlib/include/libraries/ssh.h connectaddr.h
-INSTALLDIR := ../build/installed/DCTelnet
+INSTALLDIR := ../tests/installed/DCTelnet
 
 # OBJ subdir depends on TOOLCHAIN and DEBUG flag (use DEBUG=yes to enable)
 OBJ_SUFFIX ?= release
@@ -326,7 +326,7 @@ $(INSTALLDIR):
 # Slow; for regular development on DCTelnet, "make DEBUG=yes docker-debug ibmcon install" is much faster.
 install: $(TARGET_EXE) ibmcon sshlib | $(INSTALLDIR)
 	@echo "------------- $@ $^ --------------------"
-	$(CP) $(TARGET_EXE) $(INSTALLDIR)
+	$(CP) $(TARGET_EXE) $(INSTALLDIR)/$(TARGET)
 	$(CP) sshlib/build/68000/ssh.library  $(INSTALLDIR)/Libs/ssh.library
 	$(CP) ../ibmcon/ibmcon.device $(INSTALLDIR)/Devs
 

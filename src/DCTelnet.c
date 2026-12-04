@@ -79,6 +79,7 @@ extern struct Library *CyberGfxBase;
 #ifdef __VBCC__
     #pragma popwarn
 #endif
+#include <assert.h>
 #include "DCTelnet.h"
 #include "guis.h"
 #include "connect.h"
@@ -201,6 +202,7 @@ static struct NewMenu mainMenuDesc[] =
     {    NM_ITEM, "Tool Bar",                       "4", HIGHCOMP|CHECKIT|MENUTOGGLE, 0, (APTR)MENU_TOOL_BAR},
     {    NM_ITEM, "132 Columns",                     0 , HIGHCOMP|CHECKIT|MENUTOGGLE, 0, (APTR)MENU_132_COLUMNS},
     {    NM_ITEM, "LEDs",                           "I", HIGHCOMP|CHECKIT|MENUTOGGLE, 0, (APTR)MENU_LEDS},
+    {    NM_ITEM, "Response Time",                   0 , HIGHCOMP|CHECKIT|MENUTOGGLE, 0, (APTR)MENU_RESPONSE_TIME},
     {    NM_ITEM, "Snapshot Windows",               "$",             0,               0, (APTR)MENU_SNAPSHOT_WINDOWS},
 
     { NM_TITLE, "Login",  0, 0, 0, (APTR)MENU_LOGIN},
@@ -356,6 +358,7 @@ static long indexInScrollBuffer;
 long tcpSocket, nBytesReceived;
 static ULONG conectionTime;
 static long nBytesSent;
+static struct EClockVal responseStartTime, responseEndTime;
 void *visualInfos;
 char username[42], password[42];
 // TCP Receive buffer, used in Receive(), xpr_sflush(). Cauntion: these functs destroy the content
@@ -2144,6 +2147,58 @@ add:
 
 #include "DCTelnet-protocol.h"
 
+/**
+ * @brief Calculate the elapsed time between two E-clock readings.
+ *
+ * The readings and frequency are obtained from ReadEClock(). The end reading must not precede the
+ * start reading, and the interval must be shorter than 2^32 E-Clock ticks (~100 minutes).
+ *
+ * @param startTime Non-NULL starting E-clock reading.
+ * @param endTime Non-NULL ending E-clock reading.
+ * @param freq E-clock frequency in ticks per second.
+ * @return Elapsed milliseconds,
+ *         or -1 if freq is zero or the calculated result exceeds LONG_MAX.
+ *         If the high-word difference indicates an unsupported interval, debug builds assert;
+ *         otherwise -1 is returned.
+ */
+LONG GetElapsedEClockMillis(struct EClockVal* startTime, struct EClockVal* endTime, ULONG freq)
+{
+    // Convert elapsed E-Clock ticks to milliseconds using 32-bit arithmetic:
+    ULONG highDiff = endTime->ev_hi - startTime->ev_hi;
+    ULONG elapsedTicks;
+    ULONG elapsedMS;
+
+    if (freq == 0)
+    {
+        #ifdef _DEBUG
+            assert(FALSE);
+        #endif
+        return -1;
+    }
+
+    // This simple arithmetic supports intervals shorter than 2^32 E-Clock ticks (~100 minutes)
+    // Longer intervals would require proper 64-bit arithmetic.
+    if (highDiff == 0)
+        elapsedTicks = endTime->ev_lo - startTime->ev_lo;
+    else if (highDiff == 1 && endTime->ev_lo < startTime->ev_lo)
+        elapsedTicks = (0xFFFFFFFFUL - startTime->ev_lo) + 1UL + endTime->ev_lo;
+    else
+    {
+        // The interval exceeds the supported range and requires 64-bit arithmetic.
+        #ifdef _DEBUG
+            assert(FALSE);
+        #endif
+        return -1;
+    }
+
+    elapsedMS = (elapsedTicks / freq) * 1000UL + ((elapsedTicks % freq) * 1000UL) / freq;
+
+    if (elapsedMS > LONG_MAX)
+        return -1;
+
+    return (LONG)elapsedMS;
+}
+
 static void Receive(void)
 {
     static UBYTE outBuffer[sizeof(recvBuffer)];
@@ -2351,6 +2406,21 @@ static void Receive(void)
 
         ResetZmodemContext();
     }
+
+    // Must be put at the very end of Receive() to benchmark latencies:
+    if (responseStartTime.ev_lo == 0 && responseStartTime.ev_hi == 0)
+        return;
+
+    ULONG freq = ReadEClock(&responseEndTime);
+
+    LONG elapsed = GetElapsedEClockMillis(&responseStartTime, &responseEndTime, freq);
+    Move(&(scr->RastPort), 510, 7);
+    TextFmt(&(scr->RastPort), "%5ldms %4ldb", elapsed, len);
+    if (STATE_IS(APP_RESPONSE_TIME_STDOUT))
+        Printf("\"responseTimeMS\": %ld, \"payloadBytes\": %ld\n", elapsed, len);
+
+    // Reset response time measurement:
+    responseStartTime.ev_lo = 0; responseStartTime.ev_hi = 0;
 }
 
 
@@ -2468,17 +2538,16 @@ void LEDs(void)
 /**
  * @brief Run a terminal output speed test and display the elapsed time.
  *
- * The test outputs either the contents of PROGDIR:speedtest.ans or, if the file cannot be opened,
- * 200 colored ASCII lines. The elapsed time is measured with CurrentTime().
+ * The test outputs either the contents of PROGDIR:test-speed.ans or, if the file cannot be opened,
+ * 200 colored ASCII lines. The elapsed time is measured with ReadEClock().
  *
  * The terminal cursor is temporarily hidden during the test.
  *
  */
-static ULONG SpeedTest(void)
+static LONG SpeedTest(void)
 {
-    ULONG before_s, before_micros;
-    ULONG after_s, after_micros;
-    ULONG elapsed_tenths;
+    ULONG freq;
+    LONG elapsedMS;
     BPTR fh;
 
     // "›0 p" = 9B 30 20 70 : Set Cursor Rendition -> make cursor invisible
@@ -2493,12 +2562,11 @@ static ULONG SpeedTest(void)
     {
         LocalPrint("WARNING: The Xem library may hang the terminal window during this test!\r\n"
                    "If this happens, use \"Reset Screen\" from the DCTelnet menu.\r\n");
-        Delay(3 * TICKS_PER_SECOND);
     }
 
-    fh = Open("PROGDIR:speedtest.ans", MODE_OLDFILE);
+    fh = Open("PROGDIR:test-speed.ans", MODE_OLDFILE);
 
-    CurrentTime(&before_s, &before_micros);
+    ReadEClock(&responseStartTime);
 
     if (fh == 0) // File open error, so simply print ASCII lines
     {
@@ -2521,38 +2589,24 @@ static ULONG SpeedTest(void)
         Close(fh);
     }
 
-    CurrentTime(&after_s, &after_micros);
+    freq = ReadEClock(&responseEndTime);
 
-    // Convert the elapsed time to tenths of a second, rounding to the nearest tenth using integer
-    // arithmetic.
-    // CurrentTime() updates the time at most 60 times per second, so the sub-second value has a
-    // maximum resolution of about 0.01667 s, which is sufficient for a tenth-of-a-second
-    // measurement.
-    if (after_micros >= before_micros)
-    {
-        elapsed_tenths = (after_s - before_s) * 10
-                       + (after_micros - before_micros + 50000) / 100000;
-    }
-    else
-    {
-        elapsed_tenths = (after_s - before_s - 1) * 10
-                       + (1000000 - before_micros + after_micros + 50000) / 100000;
-    }
+    elapsedMS = GetElapsedEClockMillis(&responseStartTime, &responseEndTime, freq);
+    LocalFmt("›0m›255B\r\nDuration: %ld milliseconds", elapsedMS);
 
-    LocalFmt("›0m›255B\r\nDuration: %ld.%ld seconds\r\n",
-             elapsed_tenths / 10,
-             elapsed_tenths % 10);
+    // Reset response time measurement:
+    responseStartTime.ev_lo = 0; responseStartTime.ev_hi = 0;
 
     if (fh == 0)
     {
-        if (elapsed_tenths == 0)
+        if (elapsedMS == 0)
         {
             LocalPrint("Rating: Incredible\r\n");
         }
         else
         {
             // Round to the nearest integer using integer arithmetic.
-            LONG lines_per_second = (2000 + elapsed_tenths / 2) / elapsed_tenths;
+            LONG lines_per_second = (2000000 + (elapsedMS >> 1)) / elapsedMS;
 
             STRPTR rating;
 
@@ -2572,7 +2626,7 @@ static ULONG SpeedTest(void)
     // Restore cursor visibility after the test.
     ConWrite("›1 p", 4);
 
-    return elapsed_tenths;
+    return elapsedMS;
 }
 
 static void ClearScrollBack(void)
@@ -2665,6 +2719,7 @@ static void Finger(void)
     }
 }
 
+#define TEST_RENDERER_FROM_PREFS  0xFFFFFFFF
 
 
 int main(int argc, char *argv[])
@@ -2673,6 +2728,7 @@ int main(int argc, char *argv[])
     LONG i;
     struct timeval timeout;
     fd_set rd;
+    ULONG testRenderer = 0;
     int returnCode = RETURN_FAIL;
     #ifdef _DEBUG
         ULONG beforeSigAlloc;
@@ -2695,8 +2751,48 @@ int main(int argc, char *argv[])
 
     if(argc >= 2)
     {
-        if(strcmp(argv[1], "?") == 0 || strcmp(argv[1], "/?") == 0 || strcmp(argv[1], "-?") == 0 ||
-           strcmp(argv[1], "-h")  == 0 || strcmp(argv[1], "--help")  == 0)
+        if (stricmp(argv[1], "--test-speed") == 0)
+        {
+            if (argc > 3) // too many parameters
+            {
+                PutStr("Invalid renderer: use [builtin|console|xem|ibmcon].\n");
+                goto clean_exit;
+            }
+            else if (argc == 3)  // a parameter is specified:
+            {
+                if      (stricmp(argv[2], "builtin") == 0)
+                    testRenderer = APP_RENDERER_BUILTIN;
+                else if (stricmp(argv[2], "console") == 0)
+                    testRenderer = APP_RENDERER_CONSOLE_DEVICE;
+                else if (stricmp(argv[2], "xem")     == 0)
+                    testRenderer = APP_RENDERER_XEM_LIB;
+                else if (stricmp(argv[2], "ibmcon")  == 0)
+                    testRenderer = APP_RENDERER_IBMCON_DEVICE;
+                else
+                {
+                    PutStr("Invalid renderer: use [builtin|console|xem|ibmcon].\n");
+                    goto clean_exit;
+                }
+            }
+            else  // argc == 2, no parameter, use the renderer saved in Prefs
+            {
+                testRenderer = TEST_RENDERER_FROM_PREFS;
+            }
+        }
+        else if(stricmp(argv[1], "--bench-responsiveness") == 0)
+        {
+            // will be enabled just before the main loop
+        }
+        else if(stricmp(argv[1], "--build-info") == 0)
+        {
+            PutStr(
+             "\"buildHash\":\"" STR(BUILD_HASH) "\", \"compiler\":\"" STR(COMPILER_STRING)  "\"\n");
+
+            returnCode = RETURN_OK;
+            goto clean_exit;
+        }
+        else if(strcmp(argv[1], "?") == 0 || strcmp(argv[1], "/?") == 0 || strcmp(argv[1], "-?") == 0 ||
+                strcmp(argv[1], "-h")  == 0 || strcmp(argv[1], "--help")  == 0)
         {
             PutStr(
                 "DCTelnet "DCTELNET_VERSION " (build " STR(BUILD_HASH) ") ("__DATE__
@@ -2704,9 +2800,17 @@ int main(int argc, char *argv[])
                 "compiled with: " STR(COMPILER_STRING) "\n"
                 "\n"
                 "Usage: DCTelnet <host> [<port>]\n"
+                "       DCTelnet --test-speed [builtin|console|xem|ibmcon]\n"
+                "       DCTelnet --bench-responsiveness\n"
+                "       DCTelnet --build-info\n"
             );
 
             returnCode = RETURN_OK;
+            goto clean_exit;
+        }
+        else if (argv[1][0] == '-' || argv[1][0] == '/')
+        {
+            PutStr("Unknown option.\n");
             goto clean_exit;
         }
 
@@ -2788,6 +2892,20 @@ int main(int argc, char *argv[])
 
 
     if (! LoadPrefs()) goto clean_exit;
+    // Override the renderer IMMEDIATELY AFTER LoadPrefs() and BEFORE TimerOpen(), RexxOpen()...
+    if (testRenderer)
+    {
+        if (testRenderer == TEST_RENDERER_FROM_PREFS)
+        {
+            testRenderer = prefs.State & APP_RENDERER_ALL;
+        }
+        else    // The command-line argument overrides the saved renderer preference.
+        {
+            STATE_UNSET(APP_RENDERER_ALL);
+            STATE_SET(testRenderer);
+        }
+    }
+
     TimerOpen();                        // timed jobs (none pending: no request)
     RexxOpen();                         // the ARexx port, when ARexx is there
     SitePrefs_HandInit(&handChanges, &prefs);
@@ -2828,6 +2946,13 @@ int main(int argc, char *argv[])
     if (! OpenDisplay())
         goto clean_exit;
 
+    // OpenDisplay() may succeed by falling back to another renderer if the selected one fails
+    if (testRenderer && !STATE_IS(testRenderer))
+    {
+        PutStr("Failed to initialize the requested renderer.\n");
+        goto clean_exit;
+    }
+
     #ifdef _DEBUG
         PutStr("<-- OpenDisplay()\n");
         PutStr("SigAlloc:"); PrintBitsULONG(mainTask->tc_SigAlloc);
@@ -2843,13 +2968,21 @@ int main(int argc, char *argv[])
     {
         if (stricmp(server, "--test-speed") == 0)
         {
-            ULONG elapsed_tenths = SpeedTest();
+            LONG elapsedMS = SpeedTest();
 
-            Printf("{\"renderer_duration_seconds\":%ld.%ld}\r\n", elapsed_tenths / 10, elapsed_tenths % 10);
+            STRPTR s = (argc == 3) ? argv[2] : "from Prefs";
+            Printf("\"renderer\": \"%s\", \"renderTimeMS\": %ld", s, elapsedMS);
+
+            SavePrefs();
 
             returnCode = RETURN_OK;
 
             goto clean_exit;
+        }
+        else if (stricmp(server, "--bench-responsiveness") == 0)
+        {
+            STATE_SET(APP_RESPONSE_TIME_VISIBLE); // no need to update the checkmark state in UI
+            STATE_SET(APP_RESPONSE_TIME_STDOUT); // no need to update the checkmark state in UI
         }
         else
         {
@@ -3660,6 +3793,9 @@ static void RexxCommand(struct RexxMsg *msg)
         return;
     case REXX_SEND:
     case REXX_SENDLN:
+        // Must be put as soon as a key is pressed to benchmark response times:
+        if (STATE_IS(APP_RESPONSE_TIME_VISIBLE))
+            ReadEClock(&responseStartTime);
         if (!isConnected) { RexxReply(msg, 10, NULL); return; }
         n = RexxCmd_Unescape(cmd.arg1, text, sizeof(text) - 2);
         if (cmd.verb == REXX_SENDLN)
@@ -4140,6 +4276,10 @@ static void GetWindowMsg(struct Window *wwin)
 
                 if(!(code & IECODE_UP_PREFIX))
                 {
+                    // Must be put as soon as a key is pressed to benchmark response times:
+                    if (STATE_IS(APP_RESPONSE_TIME_VISIBLE))
+                        ReadEClock(&responseStartTime);
+
                     int id = Keys_FromRawCode(code);
                     int c64 = -1;
 
@@ -4355,6 +4495,12 @@ static void GetWindowMsg(struct Window *wwin)
                                 RectFill(&scr->RastPort, scr->Width-86, 2, scr->Width-60, BAR_TEXT_HEIGHT-1);
                             }
                         }
+                        break;
+
+                    case MENU_RESPONSE_TIME:
+                        UpdatePrefsFromMenu(item, APP_RESPONSE_TIME_VISIBLE);
+                        // Reset response time measurement:
+                        responseStartTime.ev_lo = 0; responseStartTime.ev_hi = 0;
                         break;
 
                     case MENU_TITLE_BAR:
