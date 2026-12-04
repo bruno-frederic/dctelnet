@@ -3463,6 +3463,9 @@ static void RexxCommand(struct RexxMsg *msg)
         return;
     case REXX_SEND:
     case REXX_SENDLN:
+        // Must be put as soon as a key is pressed to benchmark response times:
+        if (STATE_IS(APP_RESPONSE_TIME_VISIBLE))
+            ReadEClock(&responseStartTime);
         if (!isConnected) { RexxReply(msg, 10, NULL); return; }
         n = RexxCmd_Unescape(cmd.arg1, text, sizeof(text) - 2);
         if (cmd.verb == REXX_SENDLN)
