@@ -35,7 +35,7 @@ TARGET=DCTelnet
 CPU=68000
 DEPS = abook.h connect.h DCTelnet.h DCTelnet-debug.h DCTelnet-protocol.h third_party/retro32-term/term-engine.c edit.h fkey.h guis.h Xfer.h Xem_wrapper.h requesters.h utils.h prefs.h
 # The first '/' in the path is equivalent to '../' on other platforms:
-INSTALLDIR=/build/installed/DCTelnet
+INSTALLDIR=/tests/installed/DCTelnet
 
 # final OBJDIR depends on CPU and OBJ_SUFFIX
 # OBJDIR need to be on an Amiga fileystem (too many file access problem on shared WinUAE folder):
