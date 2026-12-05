@@ -1,0 +1,140 @@
+.KEY host,port,NoARexx/S
+.DEF host localhost
+.DEF port 5201
+;
+; @file  bench.script
+; @brief Automates DCTelnet benchmarks on Amiga
+;
+; Calls bench-renderer.rexx, bench-receive-throughput.rexx, and bench-responsiveness.rexx
+; Then saves the results in JSON format.
+;
+; Usage:
+; Build the TimeIt tool once (see tests/timeit.c).
+; Start the Telnet test-server Docker container first (see tests/Dockerfile).
+; Then, from the tests/ folder, run:
+;   EXECUTE bench.script [host] [port] [NoARexx]
+;
+; @param host    Server hostname or IP address (default: localhost).
+; @param port    Server port (default: 5201).
+; @param NoARexx Skips the ARexx-driven benchmarks (passed to bench-renderer.rexx).
+;                Useful for DCTelnet builds without the ARexx port.
+;
+; @author Bruno FREDERIC
+; @date 2026
+
+; Keep this path in sync with INSTALLDIR in src/Makefile; make install places the binaries used by
+; this script here.
+SET INSTALLDIR  installed/DCTelnet
+
+RX >NIL: "NOP"  ; Activate RexxMast engine before using RX to generate the log name
+SET LOGNAME     "bench_`RX utils TimeStamp`.json"
+; Use RAM disk to avoid slowing down the benchmarks
+SET LOG         "T:${LOGNAME}"
+
+SET ITERATION   5
+
+
+; Allow this script to be executed directly for subsequent runs:
+Protect #?.rexx   +SRE  QUIET
+Protect #?.script +SRE  QUIET
+
+ECHO "Install device and libraries in AmigaOS if necessary:"
+
+FAILAT 11
+List "${INSTALLDIR}/Libs/xemvt340.library"   LIBS:xemvt340.librar?   LFORMAT="%D %L %P%N"
+RX utils cmp "${INSTALLDIR}/Libs/xemvt340.library, LIBS:xemvt340.library"
+IF WARN
+    Copy "${INSTALLDIR}/Libs/xemvt340.library"   TO LIBS:  DATES
+    ECHO "*E[35mThe files differ: you MUST reboot AmigaOS to activate the new version!*E[0m"
+ELSE
+    ECHO "The installed file is strictly identical (binary compared)."
+ENDIF
+
+List "${INSTALLDIR}/Devs/ibmcon.device" DEVS:ibmcon.devic? LFORMAT="%D %L %P%N"
+RX utils cmp "${INSTALLDIR}/Devs/ibmcon.device, DEVS:ibmcon.device"
+IF WARN
+    Copy "${INSTALLDIR}/Devs/ibmcon.device"   TO DEVS:  DATES
+    ECHO "*E[35mThe files differ: you MUST reboot AmigaOS to activate the new version!*E[0m"
+ELSE
+    ECHO "The installed file is strictly identical (binary compared)."
+ENDIF
+
+List "${INSTALLDIR}/Libs/ssh.library"   LIBS:ssh.librar?   LFORMAT="%D %L %P%N"
+RX utils cmp "${INSTALLDIR}/Libs/ssh.library, LIBS:ssh.library"
+IF WARN
+    Copy "${INSTALLDIR}/Libs/ssh.library"   TO LIBS:  DATES
+    ECHO "*E[35mThe files differ: you MUST reboot AmigaOS to activate the new version!*E[0m"
+ELSE
+    ECHO "The installed file is strictly identical (binary compared)."
+ENDIF
+FAILAT 10
+
+ECHO "Copy ANSI test file to DCTelnet drawer"
+Copy  FROM test-speed.ans    TO "${INSTALLDIR}"    DATES
+; for older DCTelnet build compatibility:
+Copy  FROM test-speed.ans    TO "${INSTALLDIR}/speedtest.ans"    DATES
+
+ECHO "Reset DCTelnet's Prefs: " NOLINE
+Delete "${INSTALLDIR}/DCTelnet.Prefs"
+ECHO "DCTelnet launched to generate a new Prefs file: *E[32mChoose 'PAL:High Res'*E[0m, and"
+ECHO "configure the prefs to benchmark, *E[32mthen quit DCTelnet*E[0m. Benchmarks will start."
+"${INSTALLDIR}/DCTelnet"
+ECHO ""
+
+ECHO "Log will be written to: ${LOG}"
+ECHO >${LOG} "{"
+
+; Log test context, binary sizes and version information
+ECHO >>${LOG} "*"osVersion*": *"`Version`*","
+ECHO >>${LOG} "*"cpuInfo*": *"`CPU`*","
+"${INSTALLDIR}/bench-mhz" >>${LOG}
+ECHO >>${LOG} "*"availFastRamBytes*": `Avail FAST`,"
+ECHO >>${LOG} "*"availChipRamBytes*": `Avail CHIP`,"
+ShowConfig >T:ShowConfig.txt
+; UAE uses hardware manufacturer ID 2011
+Search >NIL: FROM T:ShowConfig.txt SEARCH "Prod=2011/"
+IF NOT WARN
+   ECHO >>${LOG} "*"isEmulated*": true,"
+ELSE
+   ECHO >>${LOG} "*"isEmulated*": false,"
+ENDIF
+Delete T:ShowConfig.txt QUIET
+
+ECHO >>${LOG} "*"binaries*": ["
+; AmigaShell's LFORMAT is a flexible way to format output as JSON.
+List >>${LOG} "${INSTALLDIR}/DCTelnet" LFORMAT=" { *"path*": *"%P%N*", *"sizeBytes*": %L,"
+ECHO >>${LOG} "   *"version*": *"`Version "${INSTALLDIR}/DCTelnet" FULL`*","
+; AmigaShell 2.04 strips the '"' in JSON returned by --build-info; use 2 ECHO calls to preserve them
+ECHO >>${LOG} "   " NOLINE
+"${INSTALLDIR}/DCTelnet" >>${LOG} --build-info
+ECHO >>${LOG} " },"
+
+ECHO >>${LOG} " { *"path*": *"console.device*", *"sizeBytes*": null,"
+ECHO >>${LOG} "   *"version*": *"`Version console.device FULL`*" },"
+
+List >>${LOG} "LIBS:xemvt340.library" LFORMAT=" { *"path*": *"%P%N*", *"sizeBytes*": %L,"
+ECHO >>${LOG} "   *"version*": *"`Version LIBS:xemvt340.library FULL`*" },"
+
+List >>${LOG} "DEVS:ibmcon.device" LFORMAT=" { *"path*": *"%P%N*", *"sizeBytes*": %L,"
+; Once issue #91 is fixed (VERSION ibmcon.device fails on KS 2.04), use the standard VERSION command
+ECHO >>${LOG} "   *"version*": *"`RX utils Version DEVS:ibmcon.device`*" },"
+
+List >>${LOG} "LIBS:ssh.library" LFORMAT=" { *"path*": *"%P%N*", *"sizeBytes*": %L,"
+ECHO >>${LOG} "   *"version*": *"`Version LIBS:ssh.library FULL`*" }],"
+
+; Run the performance benchmarks:
+ECHO >>${LOG} "*"benchmarks*": ["
+RX   >>${LOG} bench-renderer.rexx builtin ${ITERATION} <host> <port> <NoARexx>
+ECHO >>${LOG} ","
+RX   >>${LOG} bench-renderer.rexx console ${ITERATION} <host> <port> <NoARexx>
+ECHO >>${LOG} ","
+RX   >>${LOG} bench-renderer.rexx xem     ${ITERATION} <host> <port> <NoARexx>
+ECHO >>${LOG} ","
+RX   >>${LOG} bench-renderer.rexx ibmcon  ${ITERATION} <host> <port> <NoARexx>
+ECHO >>${LOG} "]"
+
+ECHO >>${LOG} "}"
+
+Copy FROM ${LOG} TO "${INSTALLDIR}"    DATES
+ECHO "*E[34mResults saved to: ${INSTALLDIR}/${LOGNAME}*E[0m"
+Delete ${LOG}

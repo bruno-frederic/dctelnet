@@ -35,7 +35,7 @@ TARGET=DCTelnet
 CPU=68000
 DEPS = abook.h connect.h DCTelnet.h DCTelnet-debug.h DCTelnet-protocol.h third_party/retro32-term/term-engine.c edit.h fkey.h guis.h Xfer.h Xem_wrapper.h requesters.h utils.h prefs.h prefs_file.h site_prefs.h palette.h screenfont.h progdir.h shipped.h listsel.h textedit.h dsr.h keys.h charset.h clip.h ansiscan.h ticks.h rexxcmd.h waitfor.h
 # The first '/' in the path is equivalent to '../' on other platforms:
-INSTALLDIR=/build/installed/DCTelnet
+INSTALLDIR=/tests/installed/DCTelnet
 
 # final OBJDIR depends on CPU and OBJ_SUFFIX
 # OBJDIR need to be on an Amiga fileystem (too many file access problem on shared WinUAE folder):
@@ -190,8 +190,8 @@ $(OBJDIR):
 install:
 	@echo "------------- Installing debug binaries --------------------"
 	MAKEDIR "$(INSTALLDIR)" ALL
-	COPY RAM:build/sasc-68000-debug/$(TARGET).68000 TO "$(INSTALLDIR)" CLONE
-	COPY RAM:build/sasc-68020-debug/$(TARGET).68020 TO "$(INSTALLDIR)" CLONE
+	COPY RAM:build/sasc-68000-debug/$(TARGET).68000 TO "$(INSTALLDIR)/$(TARGET)" CLONE
+	COPY RAM:build/sasc-68020-debug/$(TARGET).68020 TO "$(INSTALLDIR)/$(TARGET)" CLONE
 
 
 clean: clean_release clean_debug
