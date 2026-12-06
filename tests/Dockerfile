@@ -1,32 +1,37 @@
-﻿# Docker image for a small test server.
-# Supports Telnet, Rlogin, SSH, and a Raw Connection shell (on TCP port 4444).
-# Includes full ZMODEM file-transfer support via lrzsz.
-#
-# Build the image:
-#   sudo docker build -t zmodem-server .
-#
-# Run the container with interactive debug output:
-#   sudo docker run -ti --init --cap-add AUDIT_WRITE -p22:22 -p23:23 -p513:513 -p4444:4444 zmodem-server
-#
-# Important notes:
-# - Run this container only on a trusted network isolated from the public internet by a firewall.
-# - On Ubuntu, install buildx before building the image: sudo apt install docker-buildx
-# - Save this Dockerfile with LF line endings; CRLF can cause xinetd configuration parsing errors.
-#
-# To debug SSH connections, append this command after the image name in docker run:
-#      /usr/sbin/sshd -D -e -o PasswordAuthentication=yes -o LogLevel=DEBUG3
-#   Requires the docker run option --init for Ctrl+C to work.
+## @file  Dockerfile
+## @brief Docker image for a small test server.
+##
+## Supports Telnet, Rlogin, SSH, and a Raw Connection shell (on TCP port 4444).
+## Includes full ZMODEM file-transfer support via lrzsz.
+##
+## Build the image:
+##   sudo docker build -t zmodem-server .
+##
+## Run the container with interactive debug output:
+##   sudo docker run --rm -ti --init --cap-add AUDIT_WRITE -p22:22 -p23:23 -p5201:5201 -p513:513 -p4444:4444 zmodem-server
+##
+## Important notes:
+## - Run this container only on a trusted network isolated from the public internet by a firewall.
+## - On Ubuntu, install buildx before building the image: sudo apt install docker-buildx
+## - Save this Dockerfile with LF line endings; CRLF can cause xinetd configuration parsing errors.
+##
+## To debug SSH connections, append this command after the image name in docker run:
+##      /usr/sbin/sshd -D -e -o PasswordAuthentication=yes -o LogLevel=DEBUG3
+##   Requires the docker run option --init for Ctrl+C to work.
+##
+## @author Bruno FREDERIC
+## @date 2026
 
 FROM debian:bookworm-slim
 
 RUN apt-get update && \
     apt-get install -y \
-        lrzsz socat xinetd inetutils-telnetd openssh-server rsh-server && \
+        lrzsz socat xinetd inetutils-telnetd openssh-server rsh-server dialog && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* && \
     mkdir /run/sshd     # needed by sshd on Debian bookworm
 
-EXPOSE 22/tcp 23/tcp 513/tcp 4444/tcp
+EXPOSE 22/tcp 23/tcp 5201/tcp 513/tcp 4444/tcp
 
 RUN cat << 'EOF' > /etc/motd
 [1;36m+-----------------------------------------------------------+[0m
@@ -37,10 +42,23 @@ EOF
 
 # https://manpages.debian.org/bookworm/passwd/useradd.8.en.html
 RUN useradd --create-home --shell /bin/bash user  &&  echo "user:***" | chpasswd && \
-    cat << 'EOF' > /home/user/.profile
+    cat << 'EOF' > /home/user/.profile-new && cat /home/user/.profile >> /home/user/.profile-new && mv /home/user/.profile-new /home/user/.profile
+export TERM=pcansi
+export force_color_prompt=yes
+alias ls='TERM=ansi ls --color=auto'
 alias ll='ls -alF'
 alias download='sz'
 alias upload='rz'
+EOF
+
+# Copy the files required for benchmarks into the image:
+COPY  --chmod=755 ./bench-responsiveness.sh  /home/user/
+COPY  --chmod=644 ./test-speed.ans           /home/user/
+
+# telnetd passes login arguments to this program, so ignore them.
+RUN cat << 'EOF' > /home/user/bench-throughput.sh && chmod 755 /home/user/bench-throughput.sh
+#!/bin/sh
+exec /bin/login -f user
 EOF
 
 # Container entry point: run xinetd in foreground with debugging output:
@@ -58,6 +76,22 @@ service telnet
     user        = root
     server      = /usr/sbin/telnetd
     server_args = --debug --no-hostinfo --exec-login /bin/login
+    log_on_failure += USERID
+}
+
+# Telnet test service on TCP port 5201 to measure client Receive() performance
+service telnet-throughput-test
+{
+    disable     = no
+    flags       = REUSE
+    socket_type = stream
+    protocol    = tcp
+    port        = 5201
+    type        = UNLISTED
+    wait        = no
+    user        = root
+    server      = /usr/sbin/telnetd
+    server_args = --debug --no-hostinfo --exec-login /home/user/bench-throughput.sh
     log_on_failure += USERID
 }
 
@@ -82,7 +116,7 @@ service rawtcp
 
 # RloginD: https://manpages.debian.org/bookworm/rsh-redone-server/rlogind.8
 #
-# The rlogind implementation only accpet client with a TCP source port in the range 512-1023.
+# The rlogind implementation only accept client with a TCP source port in the range 512-1023.
 # socat will relay connections from public TCP port 513 to rlogind on 127.0.0.1:1513, using the
 # reserved source port 777.
 # This hides the original client source port and limits the relay to 1 active connection at a time.

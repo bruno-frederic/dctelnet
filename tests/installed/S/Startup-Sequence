@@ -3,7 +3,7 @@ Assign ENV: RAM:
 
 LoadWB
 
-DCTelnet/DCTelnet.68000
+DCTelnet/DCTelnet
 
 ; To be able to read messages on the console:
 ; - Comment out "LoadWB"
