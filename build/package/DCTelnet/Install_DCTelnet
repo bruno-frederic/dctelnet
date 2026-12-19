@@ -183,6 +183,18 @@
     )
 
     (COPYLIB
+        (prompt    "\n\nInstalling external Viewdata (Prestel) emulation support: xemviewdata.library")
+        (help    "\n\nExternal Viewdata (Prestel) emulation support.\n\n"
+            "Viewdata is a Videotex implementation. This library allows "
+            "connections to Prestel-style services, and its pages are "
+            "rendered as on a real Viewdata terminal."
+            )
+        (source "libs/xemviewdata.library")
+        (dest    "libs:")
+        (confirm)
+    )
+
+    (COPYLIB
         (prompt    "\n\nInstalling external terminal emulation support: xemvt340.library")
         (help    "\n\nExternal VT emulation support.\n\n"
             "If it is not already installed, it is recommended to do so."

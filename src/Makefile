@@ -14,10 +14,11 @@
 # make debug              ->  build 68000 & 68020 debug binaries
 # make docker-debug       ->  build only 68000 debug binary inside the Docker build container
 # make DEBUG=yes 68000    ->  build only 68000 debug binary
+# make xemviewdata        ->  build xemviewdata.library with m68k-linux-gnu-gcc & elf2hunk.py
 # make ibmcon             ->  build ibmcon.device binary with VASM inside the Docker build container
 # make DEBUG=yes clean    ->  clean debug binaries
 # make clean              ->  clean release binaries
-# make allclean           ->  clean debug & release binaries
+# make allclean           ->  clean debug & release binaries, sshlib, xemviewdata
 #
 # Tested on Windows with:
 #   VBCC 0.9h patch 3
@@ -183,7 +184,7 @@ MAKEFILE_UPTODATE=$(OBJDIR)/Makefile.uptodate
 
 
 # make treats a phony target as always out-of-date and runs its recipe when requested.
-.PHONY: all clean allclean debug release ci docker-debug docker-release ibmcon sshlib tests package
+.PHONY: all clean allclean debug release ci docker-debug docker-release xemviewdata ibmcon sshlib tests package
 
 all: $(MAKEFILE_UPTODATE) 68000 68020
 
@@ -210,7 +211,7 @@ DOCKER_RUN = $(DOCKER) run $(INTERACTIVE) --user $(DOCKER_USER) -q --rm --volume
 
 # "ci" target matches the behavior implemented in the GitHub Actions workflow.
 # Keep in sync with `.github/workflows/build.yml`.
-ci: docker-debug  docker-release  ibmcon  sshlib  tests  package
+ci: docker-debug  docker-release  xemviewdata  ibmcon  sshlib  tests  package
 
 docker-debug:
 	$(DOCKER_RUN) make TOOLCHAIN=$(TOOLCHAIN) BUILD_HASH=$(BUILD_HASH) DEBUG=yes 68000
@@ -223,6 +224,14 @@ docker-release:
 
 release:
 	$(MAKE) all
+
+xemviewdata:
+	$(info =========================== make xemviewdata ==================================)
+ifeq ($(OS),Darwin)
+	$(MAKE) CROSS=m68k-elf- -C third_party/xemviewdata
+else
+	$(MAKE) -C third_party/xemviewdata
+endif
 
 ibmcon:
 	$(info =========================== make ibmcon ==================================)
@@ -242,6 +251,7 @@ sshlib:
 tests:
 	$(info =========================== make tests ==================================)
 	$(DOCKER_RUN) make -C ../tests
+	$(DOCKER_RUN) make -C third_party/xemviewdata  test
 
 package:
 	$(info =========================== make package ==================================)
@@ -286,7 +296,7 @@ endif
 	@echo ---
 
 .PHONY: check-submodules
-all 68000 68020 docker-debug docker-release package build tests install: | check-submodules
+all 68000 68020 docker-debug docker-release package build tests install xemviewdata: | check-submodules
 check-submodules:
 	$(eval OUTPUT := $(shell git submodule status --recursive))
 	$(eval OUTDATED := $(filter +% -% U%, $(OUTPUT)))
@@ -324,10 +334,11 @@ $(INSTALLDIR):
 	$(MKDIR) $@
 
 # Slow; for regular development on DCTelnet, "make DEBUG=yes docker-debug ibmcon install" is much faster.
-install: $(TARGET_EXE) ibmcon sshlib | $(INSTALLDIR)
+install: $(TARGET_EXE) xemviewdata ibmcon sshlib | $(INSTALLDIR)
 	@echo "------------- $@ $^ --------------------"
 	$(CP) $(TARGET_EXE) $(INSTALLDIR)/$(TARGET)
 	$(CP) sshlib/build/68000/ssh.library  $(INSTALLDIR)/Libs/ssh.library
+	$(CP) third_party/xemviewdata/build/xemviewdata.library $(INSTALLDIR)/Libs
 	$(CP) ../ibmcon/ibmcon.device $(INSTALLDIR)/Devs
 
 clean: 68000_clean 68020_clean
@@ -335,6 +346,9 @@ clean: 68000_clean 68020_clean
 allclean:
 	$(MAKE) DEBUG=no clean
 	$(MAKE) DEBUG=yes clean
+#	TODO : clean ibmcon
+	$(MAKE) -C sshlib                   clean
+	$(MAKE) -C third_party/xemviewdata  clean
 
 68000_clean:
 	$(MAKE) CPU=68000 clean_cpu
