@@ -9,7 +9,7 @@
 ; Then saves the results in JSON format.
 ;
 ; Usage:
-; Build the TimeIt tool once (see tests/timeit.c).
+; Build the TimeIt, bench-mhz tools once (see timeit.c, bench-mhz.c).
 ; Start the Telnet test-server Docker container first (see tests/Dockerfile).
 ; Then, from the tests/ folder, run:
 ;   EXECUTE bench.script [host] [port] [NoARexx]
