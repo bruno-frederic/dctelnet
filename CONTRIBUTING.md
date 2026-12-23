@@ -60,8 +60,8 @@ After editing, run `python3 tools/sync_docs.py`.
 
 ## Open a pull request
 
-- Base your work on the current development branch, `v2.0-dev`, and target pull requests to
-  `v2.0-dev`, unless maintainers request otherwise.
+- Base your work on the current development branch, `v2.1-dev`, and target pull requests to
+  `v2.1-dev`, unless maintainers request otherwise.
 - Use a clear title and explain the motivation and impact of the change.
 - Link a related issue when applicable.
 - Include the build or tests you ran and their results. If you could not run them, mention why.
