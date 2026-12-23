@@ -38,5 +38,7 @@ RomTagEnd:
 _SshLib_Name:
         dc.b    "ssh.library",0
 _SshLib_IdString:
-        dc.b    "ssh.library 1.0 (SSH-2 client engine)",13,10,0
+        ; AmigaOS standard: <name> <version>.<revision> (<dd>.<mm>.<yyyy>)
+        ; Keep in sync with __ver in ssh_lib.c.
+        dc.b    "ssh.library 1.0 (24.12.2026)",13,10,0
         even

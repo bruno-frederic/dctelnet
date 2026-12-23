@@ -218,13 +218,22 @@
         )
     )
     (transcript "ssh.library build for " #cpu ": " #SrcSsh)
+    ; The COPYLIB newname parameter is not supported by version 2 of Installer, so rename the file
+    ; before calling COPYLIB.
+    (COPYFILES
+        (prompt    "Renaming ssh.library for " #cpu " installation")
+        (help @copyfiles-help)
+        (source #SrcSsh)
+        (newname "ssh.library")
+        (dest    "T:")
+        (confirm)
+    )
     (COPYLIB
         (prompt    "\n\nInstalling SSH support for the " #cpu ": ssh.library")
         (help    "\n\nssh.library connects to SSH servers (Telnet replacement with encryption).\n\n"
             "DCTelnet works without it; only SSH connections need it."
             )
-        (source #SrcSsh)
-        (newname "ssh.library")
+        (source "T:ssh.library")
         (dest    "libs:")
         (confirm)
     )
