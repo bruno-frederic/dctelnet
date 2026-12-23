@@ -14,6 +14,9 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Check that docs/DCTelnet.readme and docs/DCTelnet.guide are up to date
+        run: make -C src  docs-check
+
       - name: Install XemViewData build and test dependencies
         run: |
           sudo apt-get update
