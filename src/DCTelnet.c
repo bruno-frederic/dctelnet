@@ -3521,7 +3521,7 @@ static void Information(void)
                 nBytesReceived);
     }
     else
-        SimpleReq("Not isConnected");
+        SimpleReq("You better connect first.");
 }
 
 
@@ -4416,7 +4416,6 @@ static void GetWindowMsg(struct Window *wwin)
                                 register long r;
                                 strlcpy(buf, prefs.UploadPath, sizeof(buf));
                                 AddPart(buf, fbuf, sizeof(buf));
-                                SimpleReq(buf);
                                 fileHandle = Open(buf, MODE_OLDFILE);
                                 if(fileHandle)
                                 {
