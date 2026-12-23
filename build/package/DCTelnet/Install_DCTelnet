@@ -51,6 +51,7 @@
 (SET #docsDir       (TACKON #destDir "Docs"))
 (SET #scIconsDir    (TACKON #destDir "SCIcons"))
 (SET #wbIconsDir    (TACKON #destDir "WBIcons"))
+(SET #sitesDir      (TACKON #destDir "Sites"))
 (SET #rexxDir       (TACKON #destDir "Rexx"))
 (SET @default-dest  #destDir)
 
@@ -122,6 +123,15 @@
     )
 )
 
+    (COPYFILES
+        (prompt    "Installing the DCTelnet per-BBS settings for starter book.")
+        (help @copyfiles-help)
+        (source "Sites")
+        (dest   #sitesDir)
+        (infos)
+        (confirm)
+        (all)            ; needed to copy whole directory
+    )
 
     (COPYFILES
         (prompt    "Installing the DCTelnet SCIcons (ANSI) icons.")
