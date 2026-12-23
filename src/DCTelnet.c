@@ -2592,7 +2592,7 @@ static LONG SpeedTest(void)
     freq = ReadEClock(&responseEndTime);
 
     elapsedMS = GetElapsedEClockMillis(&responseStartTime, &responseEndTime, freq);
-    LocalFmt("›0m›255B\r\nDuration: %ld milliseconds", elapsedMS);
+    LocalFmt("›0m›255B\r\nDuration: %ld milliseconds\r\n", elapsedMS);
 
     // Reset response time measurement:
     responseStartTime.ev_lo = 0; responseStartTime.ev_hi = 0;
@@ -2606,7 +2606,7 @@ static LONG SpeedTest(void)
         else
         {
             // Round to the nearest integer using integer arithmetic.
-            LONG lines_per_second = (2000000 + (elapsedMS >> 1)) / elapsedMS;
+            LONG lines_per_second = (200000 + (elapsedMS >> 1)) / elapsedMS;
 
             STRPTR rating;
 
