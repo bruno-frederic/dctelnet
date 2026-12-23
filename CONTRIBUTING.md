@@ -6,7 +6,7 @@ Thanks for your interest in contributing to DCTelnet. For significant changes, o
 
 The official DCTelnet build method, also used by CI, is: `make ci`
 
-It builds the DCTelnet and ibmcon.device binaries, runs the tests, and packages an LHA archive containing everything needed to install DCTelnet on an Amiga.
+It builds the DCTelnet, its libraries and ibmcon.device binaries, runs the tests, and packages an LHA archive containing everything needed to install DCTelnet on an Amiga.
 
 - The build uses the VBCC Docker builder image: [walkero/docker4amigavbcc](https://hub.docker.com/r/walkero/docker4amigavbcc)
 - Git, GNU Make and Docker are required; WSL is also required on Windows.
@@ -47,6 +47,15 @@ The application is written in C, using the C99 features supported by VBCC, and s
 - The `petscii_*.c` modules handle PETSCII character conversion and dispatch.
 
 The main VBCC/GCC build is defined in `src/Makefile`. Keep module interfaces in their corresponding headers and avoid coupling unrelated modules.
+
+### Renderers
+
+DCTelnet supports four renderers:
+
+- **Builtin**, introduced in v2.0, provides the most advanced ANSI rendering and is selected by default on first launch on systems with a 68020 or later.
+- **ibmcon.device** provides a responsive rendering option for classic Amigas with slower CPUs. It is selected by default on first launch on Amigas with a 68000 CPU.
+- **console.device** is available on every Amiga and serves as the fallback when no other renderer initializes successfully.
+- **XEM** allows third-party libraries to support protocols beyond ANSI.
 
 ## Coding conventions
 
@@ -92,6 +101,14 @@ The main VBCC/GCC build is defined in `src/Makefile`. Keep module interfaces in 
 
 DCTelnet targets classic Amiga systems with a Motorola 68000 or later and AmigaOS 2.00 (Kickstart 36) or later. The official build produces separate 68000 and 68020 release binaries.
 
-Future changes should preserve this goal: **keep DCTelnet lightweight and responsive** on classic Amiga hardware, including an Amiga 500 with its 7 MHz 68000, without requiring excessive CPU power or memory.
+Preserve 68000 compatibility and the AmigaOS 2.00 baseline. If a change needs a newer CPU instruction, operating-system feature, or library version, guard its use and provide a compatible fallback where practical. Verify optional library and API availability at runtime rather than assuming they are available.
 
-Preserve 68000 compatibility and the AmigaOS 2.00 baseline. If a change needs a newer CPU instruction, operating-system feature, or library version, guard its use and provide a compatible fallback where practical. Verify optional library and API availability at runtime rather than assuming it is installed.
+## Performance
+
+When making changes, preserve DCTelnet's responsiveness and low memory usage on classic Amiga hardware. DCTelnet must remain functional on an AmigaOS 2.0 system with 2 MB of total RAM.
+
+Do not add features that significantly affect performance on a 7 MHz 68000 or exceed the memory limits of a classic Amiga unless they are optional and disabled by default. Implement memory-intensive features as external shared libraries, and handle and test `OpenLibrary()` failures.
+
+Keep the `ibmcon.device` renderer responsive on a 7 MHz Amiga 500 with 4 MB of **Fast** RAM: benchmark test # 3, **Responsiveness - selection movement**, must complete within 300 ms, and test # 4, **Responsiveness - selection movement with scrolling**, must complete within approximately one second.
+
+See the [DCTelnet benchmark suite](https://github.com/bruno-frederic/dctelnet/issues/92).

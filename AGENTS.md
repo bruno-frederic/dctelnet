@@ -1,6 +1,6 @@
 # AI Agent Instructions
 
-- Read `CONTRIBUTING.md` before making changes. It is the source of truth for project architecture, coding conventions, compatibility requirements, and build instructions.
+- Read `CONTRIBUTING.md` before making changes. It is the source of truth for project architecture, coding conventions, compatibility requirements, performance requirements, and build instructions.
 - Keep changes focused and preserve existing user changes. Do not revert or reformat unrelated work.
 - For code changes, run the official `make ci` build from `src/` before considering the work complete. Documentation-only changes do not require a build.
 - Treat `make ci` as the authoritative compilation check. A successful build with another compiler or toolchain does not replace it.
