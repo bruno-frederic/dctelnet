@@ -11,6 +11,8 @@
 ##   sudo docker run --rm -ti --init --cap-add AUDIT_WRITE -p22:22 -p23:23 -p5201:5201 -p513:513 -p4444:4444 zmodem-server
 ##
 ## Important notes:
+## - FIXME : file uploads and downloads never terminate
+## - FIXME : Rlogin authentication fails
 ## - Run this container only on a trusted network isolated from the public internet by a firewall.
 ## - On Ubuntu, install buildx before building the image: sudo apt install docker-buildx
 ## - Save this Dockerfile with LF line endings; CRLF can cause xinetd configuration parsing errors.
