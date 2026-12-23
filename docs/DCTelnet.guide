@@ -850,6 +850,8 @@ TODO
 New Features:
 - PETSCII Mode for Commodore 64 BBSes, with the Petscii and PetsciiLower
   fonts (Terminal menu)
+- XemViewdata (Prestel) library, which allows connections to Prestel-style
+  services and renders pages as they would appear on a real Viewdata terminal.
 - Per-BBS settings: each Address Book entry can override four groups of
   settings (Screen, Terminal, Keyboard, Transfer), and has a comment and
   a login macro. Connection > Save Settings to Address Book Entry saves what
@@ -1246,6 +1248,8 @@ Build & Toolchain:
 - PETSCII Mode, per-BBS settings, RTG/256-colour support, the palette
   editor and ibmcon.device 1.5-1.11 by @{b}spotUP@{ub}. The PETSCII key and
   fallback tables are from SyncTERM by Rob Swindell (LGPL).
+
+- XemViewdata (Prestel) library by @{b}Trotter73@{ub}.
 
 - VBCC Docker builder image by George Sokianos
   (https://github.com/walkero-gr).

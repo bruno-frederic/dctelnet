@@ -10,7 +10,7 @@ It builds the DCTelnet, its libraries and ibmcon.device binaries, runs the tests
 
 - The build uses the VBCC Docker builder image: [walkero/docker4amigavbcc](https://hub.docker.com/r/walkero/docker4amigavbcc)
 - Git, GNU Make and Docker are required; WSL is also required on Windows.
-- You do not need to install a C compiler locally.
+- You do not need to install a C compiler locally; however, building the `xemviewdata` library requires its own toolchain, based on `m68k-linux-gnu-gcc` or `m68k-elf-gcc` and `elf2hunk.py`.
 
 From the repository root, initialize the pinned submodule revisions and build:
 
