@@ -32,10 +32,12 @@ DELETE FONTS:PetsciiLower.font FONTS:PetsciiLower ALL
 DELETE FONTS:TopazPro.font     FONTS:TopazPro     ALL
 
 echo "------------ Purging libraries:"
+DELETE LIBS:xemviewdata.library
 DELETE LIBS:xemvt340.library
 DELETE LIBS:xprftp.library
 DELETE LIBS:xprzmodem.library
 DELETE LIBS:reqtools.library
+DELETE LIBS:ssh.library
 
 echo "------------ Purging RAM:DCTelnet drawer:"
 DELETE RAM:DCTelnet.info       RAM:DCTelnet   RAM:FILE_ID.DIZ   ALL QUIET
@@ -60,9 +62,12 @@ VERSION icon.library       FULL
 VERSION workbench.library  FULL
 VERSION reqtools.library   FULL
 VERSION xprzmodem.library  FULL
+VERSION xemviewdata.library FULL
 VERSION xemvt340.library   FULL
 VERSION xprftp.library     FULL
-VERSION ibmcon.device      FULL
+; Re-enable the VERSION ibmcon.device line once issue #91 is fixed
+;VERSION ibmcon.device      FULL
+VERSION ssh.library        FULL
 
 CD SYS:DCTelnet
 VERSION DCTelnet   FULL

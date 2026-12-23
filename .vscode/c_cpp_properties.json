@@ -1,7 +1,80 @@
 {
+    "env": {
+        "commonDefines": [
+            "_DEBUG=",
+            "__STDC_VERSION__=199901L",
+            "__STDC__=1L"
+        ],
+        "VBCCDefines": [
+            // Extensions to the C language provided by VBCC (VBCC manual §3.5)
+            "__reg(x)=register",
+            "__typeof(x)=1",
+            "__alignof(x)=1",
+            "__offsetof(P,M)=offsetof(P,M)",
+            "__vattr(x)=__attribute__((x))", // attribute() known by clang and gcc, not by MSVC
+
+            // Target-Specific Variable Attributes (VBCC manual §4.8)
+            "__amigainterrupt=",
+            "__chip=",
+            "__far=",
+            "__interrupt=",
+            "__near=",
+            "__regargs=",
+            "__saveds=",
+            "__section(x)=",
+            "__stdargs",
+
+            // Predefined macros (by the compiler VBCC, manual §3.5.12)
+            // __STDC_VERSION__ and __STDC__ are common with other compilers.
+            "__VBCC__",
+            "__entry=__vattr(\"entry\")",
+            "__str(x)=#x",
+            "__asm(x)=",
+            "__regsused(x)=__vattr(\"regused(\"x\")\")",
+            "__varsused(x)=__vattr(\"varused(\"x\")\")",
+            "__varsmodified(x)=__vattr(\"varchanged(\"x\")\")",
+            "__noreturn(x)=__vattr(\"noreturn()\")",
+            "__alwaysreturn(x)=__vattr(\"alwaysreturn()\")",
+            "__nosidefx(x)=__vattr(\"\")",
+            "__varsmodified(x)=__vattr(\"nosidefx()\")",
+            "__stack(x)=__vattr(__str(stack1(x)))",
+            "__stack2(x)=__vattr(__str(stack2(x)))",
+            "__noinline=__vattr(\"noinline()\")",
+
+            // Predefined Macros for M68k backend (VBCC manual §4.10)
+            "__AMIGADATE__=__DATE__",
+            "__INTSIZE=32", // Either 32 (vbccm68k) or 16 for kick13s* (vbccm68ks)
+            "__M68K__",
+            "__M68000"
+        ],
+        "GCCDefines": [
+            // Add m68k-amigaos-gcc-specific defines as needed; upstream GCC defines are not required.
+            // https://github.com/AmigaPorts/m68k-amigaos-gcc/blob/master/doc/predefines.md
+            // https://github.com/AmigaPorts/m68k-amigaos-gcc/blob/master/doc/abi.md
+            "__asm(x)=",
+
+            // m68k-amigaos-gcc specific keywords and attributes
+            // https://github.com/AmigaPorts/m68k-amigaos-gcc/blob/master/doc/attributes.md
+            "__chip=",
+            "__fast=",
+            "__far=",
+            "__near=",
+            "__saveds=",
+            "__regargs=",
+            "__stdargs=",
+            "__saveallregs=",
+            "__entrypoint=",
+            "__interrupt=",
+            "__stackext=",
+
+            // Workaround for IntelliSense: prevents the "expression must have a constant value"
+            // error with GadTools tags. TODO: verify with GCC 16 toolchain later.
+            "ULONG=unsigned long"
+        ]
+    },
     "configurations": [
         {
-            "name": "VBCC",
+            "name": "VBCC-bin (Bruno's toolchain)",
             "includePath": [
                 "${workspaceFolder}/**",
                 "${env:VBCC}/targets/m68k-amigaos/include",
@@ -13,52 +86,8 @@
             "forcedInclude": ["${workspaceFolder}/.vscode/suppress-warnings.h"],
 
             "defines": [
-                "_DEBUG=",
-                // Extensions to the C language provided by VBCC (VBCC manual §3.5)
-                "__reg(x)=register",
-                "__typeof(x)=1",
-                "__alignof(x)=1",
-                "__offsetof(P,M)=offsetof(P,M)",
-                "__vattr(x)=__attribute__((x))", // attribute() known by clang and gcc, not by MSVC
-
-                // Target-Specific Variable Attributes (VBCC manual §4.8)
-                "__amigainterrupt=",
-                "__chip=",
-                "__far=",
-                "__interrupt=",
-                "__near=",
-                "__regargs=",
-                "__saveds=",
-                "__section(x)=",
-                "__stdargs",
-
-                // Predefined macros (by the compiler VBCC, manual §3.5.12)
-                "__VBCC__",
-                "__entry=__vattr(\"entry\")",
-                "__str(x)=#x",
-                "__asm(x)=",
-                "__regsused(x)=__vattr(\"regused(\"x\")\")",
-                "__varsused(x)=__vattr(\"varused(\"x\")\")",
-                "__varsmodified(x)=__vattr(\"varchanged(\"x\")\")",
-                "__noreturn(x)=__vattr(\"noreturn()\")",
-                "__alwaysreturn(x)=__vattr(\"alwaysreturn()\")",
-                "__nosidefx(x)=__vattr(\"\")",
-                "__varsmodified(x)=__vattr(\"nosidefx()\")",
-                "__stack(x)=__vattr(__str(stack1(x)))",
-                "__stack2(x)=__vattr(__str(stack2(x)))",
-                "__noinline=__vattr(\"noinline()\")",
-                "__STDC_VERSION__=199901L",
-                "__STDC__=1L",
-
-                // Predefined Macros for M68k backend (VBCC manual §4.10)
-                "__AMIGADATE__=__DATE__",
-                "__INTSIZE=32", // Either 32 (vbccm68k) or 16 for kick13s* (vbccm68ks)
-                "__M68K__",
-                "__M68000",
-
-                // Extensions to the C language provided by SAS/C:
-                "__inline=inline",
-                "__aligned="
+                "${commonDefines}",
+                "${VBCCDefines}"
             ],
             "cStandard": "c99",
             "cppStandard": "c++98",
@@ -66,56 +95,58 @@
             "compilerPath": ""
         },
         {
-            "name": "GCC",
+            "name": "VBCC host-toolchain",
             "includePath": [
                 "${workspaceFolder}/**",
-                "${workspaceFolder}/../gcc-16-m68k-amigaos/libnix/include",
-                "${workspaceFolder}/../gcc-16-m68k-amigaos/ndk-include",
-                "${workspaceFolder}/../gcc-16-m68k-amigaos/include"
+                // dctelnet/build/host-toolchain.sh installs headers from the docker builder image
+                // in these folders:
+                "~/.cache/dctelnet-toolchain/opt/vbcc/targets/m68k-amigaos/include",
+                "~/.cache/dctelnet-toolchain/opt/sdk/NDK3.2/Include_H"
+                //"../sasc/include/**"
+            ],
+            // This file isn't included in the real build (done by VBCC), but it
+            // affects how VSCode-cpptools parses the source.
+            "forcedInclude": ["${workspaceFolder}/.vscode/suppress-warnings.h"],
+
+            "defines": [
+                "${commonDefines}",
+                "${VBCCDefines}"
+            ],
+            "cStandard": "c99",
+            "cppStandard": "c++98",
+            "intelliSenseMode": "clang-arm",
+            "compilerPath": ""
+        },
+        {
+            "name": "GCC host-toolchain",
+            "includePath": [
+                "${workspaceFolder}/**",
+                /*
+                  Use these commands to retrieve the GCC include directories:
+
+                  cd ~ # Change to the host's home directory
+                  wsl  # On a Windows host, start a WSL shell then run the following Linux commands:
+                  IMAGE=amigadev/crosstools:m68k-amigaos-gcc10
+                  OPT=.cache/dctelnet-toolchain/opt
+                  mkdir -p "$OPT/gcc-m68k-amigaos/lib/gcc/m68k-amigaos/16/include"
+                  cid=$(docker create "$IMAGE")
+                  docker cp "$cid:/opt/m68k-amigaos/m68k-amigaos" "$OPT/gcc-m68k-amigaos/"
+                  docker cp "$cid:/opt/m68k-amigaos/lib/gcc/m68k-amigaos/16/include" \
+                            "$OPT/gcc-m68k-amigaos/lib/gcc/m68k-amigaos/16/"
+                  docker rm "$cid" >/dev/null
+                */
+                "~/.cache/dctelnet-toolchain/opt/gcc-m68k-amigaos/m68k-amigaos/libnix/include",
+                "~/.cache/dctelnet-toolchain/opt/gcc-m68k-amigaos/lib/gcc/m68k-amigaos/16/include",
+                "~/.cache/dctelnet-toolchain/opt/gcc-m68k-amigaos/m68k-amigaos/ndk-include",
+                "~/.cache/dctelnet-toolchain/opt/gcc-m68k-amigaos/m68k-amigaos/sys-include",
+                "~/.cache/dctelnet-toolchain/opt/gcc-m68k-amigaos/m68k-amigaos/include"
             ],
             "forcedInclude": [
                 "${workspaceFolder}/.vscode/suppress-warnings.h"
             ],
             "defines": [
-                "_DEBUG=",
-                // TODO: below are macros defined by VBCC should be properly replaced with GCC ones
-                // https://github.com/AmigaPorts/m68k-amigaos-gcc/blob/master/doc/predefines.md
-                "__reg(x)=register",
-                "__typeof(x)=1",
-                "__alignof(x)=1",
-                "__offsetof(P,M)=offsetof(P,M)",
-                "__vattr(x)=__attribute__((x))",
-                "__amigainterrupt=",
-                "__chip=",
-                "__far=",
-                "__interrupt=",
-                "__near=",
-                "__regargs=",
-                "__saveds=",
-                "__section(x)=",
-                "__stdargs",
-                "__GNUC__",
-                "__entry=__vattr(\"entry\")",
-                "__str(x)=#x",
-                "__asm(x)=",
-                "__regsused(x)=__vattr(\"regused(\"x\")\")",
-                "__varsused(x)=__vattr(\"varused(\"x\")\")",
-                "__varsmodified(x)=__vattr(\"varchanged(\"x\")\")",
-                "__noreturn(x)=__vattr(\"noreturn()\")",
-                "__alwaysreturn(x)=__vattr(\"alwaysreturn()\")",
-                "__nosidefx(x)=__vattr(\"\")",
-                "__varsmodified(x)=__vattr(\"nosidefx()\")",
-                "__stack(x)=__vattr(__str(stack1(x)))",
-                "__stack2(x)=__vattr(__str(stack2(x)))",
-                "__noinline=__vattr(\"noinline()\")",
-                "__STDC_VERSION__=199901L",
-                "__STDC__=1L",
-                "__AMIGADATE__=__DATE__",
-                "__INTSIZE=32",
-                "__M68K__",
-                "__M68000",
-                "__inline=inline",
-                "__aligned="
+                "${commonDefines}",
+                "${GCCDefines}"
             ],
             "cStandard": "c99",
             "cppStandard": "c++98",

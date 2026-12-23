@@ -6,13 +6,24 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Check out repository and submodules
         uses: actions/checkout@v7
         with:
           submodules: recursive
+
+      - name: Check that docs/DCTelnet.readme and docs/DCTelnet.guide are up to date
+        run: make -C src  docs-check
+
+      - name: Install XemViewData build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            gcc-m68k-linux-gnu \
+            binutils-m68k-linux-gnu \
+            python3
 
       # for debugging runner and builder container
       #- name: Show environment
@@ -24,8 +35,14 @@ jobs:
       - name: Build with VBCC
         run: make -C src  docker-release
 
+      - name: Build xemviewdata.library with m68k-linux-gnu-gcc & elf2hunk.py
+        run: make -C src  xemviewdata
+
       - name: Build ibmcon.device with VASM
         run: make -C src  ibmcon
+
+      - name: Build ssh.library for every CPU
+        run: make -C src  sshlib
 
       - name: Tests
         run: make -C src  tests

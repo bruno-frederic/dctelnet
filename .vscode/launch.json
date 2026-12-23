@@ -6,8 +6,8 @@
             "request": "launch",
             "name": "WinUAE Debug",
             "stopOnEntry": false,
-            "program": "${workspaceFolder}/build/installed/DCTelnet/DCTelnet.68000",
-            "remoteProgram": "DCTelnet/DCTelnet.68000",
+            "program": "${workspaceFolder}/tests/installed/DCTelnet/DCTelnet",
+            "remoteProgram": "DCTelnet/DCTelnet",
             "emulatorType": "winuae",
             "emulatorArgs": [
                 // A1200, 3.1 ROM, expanded configuration with RTC and 4 MB Fast RAM :
@@ -21,7 +21,7 @@
                 "-s", "bsdsocket_emu=true",
 
                 //
-                "-s",  "filesystem=rw,dh0:${workspaceFolder}/build/installed",
+                "-s",  "filesystem=rw,dh0:${workspaceFolder}/tests/installed",
 
                 // Quality of Life WinUAE settings:
                 "-s", "win32.right_control_is_right_win=true",

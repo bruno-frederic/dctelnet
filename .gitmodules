@@ -1,0 +1,7 @@
+[submodule "src/third_party/xemviewdata"]
+	path = src/third_party/xemviewdata
+	url = ../XEM-ViewData-Library.git
+[submodule "src/third_party/retro32-term"]
+	path = src/third_party/retro32-term
+	url = ../retro32-term.git
+	branch = feat/dctelnet-integration
