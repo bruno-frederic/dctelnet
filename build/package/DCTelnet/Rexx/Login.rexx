@@ -5,7 +5,9 @@
  * DCTelnet must be running (its port is DCTELNET.1; a second DCTelnet
  * is DCTELNET.2). Change the prompts to what your BBS asks. */
 options results
-parse arg host port name password
+/* Terminate the PARSE ARG statement with a period so that the last variable receives its value
+ * correctly; otherwise, the value is prefixed with a space. */
+parse arg host port name password .
 if password = '' then do
     say 'Usage: rx Login.rexx <host> <port> <name> <password>'
     exit 5
