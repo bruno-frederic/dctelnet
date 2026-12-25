@@ -1,5 +1,37 @@
 # Changelog
 
+## DCTelnet 2.1-dev
+
+**New Features:**
+
+-
+-
+-
+
+**Bug Fixes:**
+
+-
+-
+-
+
+**Internal Improvements**
+
+-
+-
+-
+
+**Build & Packaging**
+
+-
+-
+-
+
+**Documentation**
+
+-
+-
+-
+
 ## DCTelnet 2.0
 
 **New Features:**

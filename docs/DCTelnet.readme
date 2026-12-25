@@ -2,7 +2,7 @@ Short:        DCTelnet - Telnet/SSH/PETSCII BBS client
 Author:       Bruno FREDERIC
 Uploader:     bruno.frederic+aminet@gm...
 Type:         comm/tcp
-Version:      2.0
+Version:      2.1-dev
 Architecture: m68k-amigaos >= 2.0
 Distribution: Aminet
 
@@ -26,13 +26,9 @@ https://github.com/bruno-frederic/dctelnet
 
 ---
 
-## What's new in 2.0
+## What's new in 2.1-dev
 
-- SSH and Rlogin connections
-- New built-in ANSI renderer
-- PETSCII mode for Commodore 64 BBSes
-- RTG / 256-colour support with a palette editor
-- Per-BBS settings
+- - - - -
 
 For the full list of changes, see the Changelog (in DCTelnet.guide) or the
 release notes (https://github.com/bruno-frederic/dctelnet/releases).

@@ -21,13 +21,14 @@ For regular Telnet and SSH sessions, it can also run in a **window on the Workbe
 
 ---
 
-## 🆕 What's new in 2.0
+## 🆕 What's new in 2.1-dev
 
-- **SSH** and **Rlogin** connections
-- New **built-in ANSI renderer**
-- **PETSCII mode** for Commodore 64 BBSes
-- **RTG / 256-colour** support with a palette editor
-- **Per-BBS settings**
+<!-- TODO: At release time, list the five most important user-facing changes here. -->
+-
+-
+-
+-
+-
 
 For the full list of changes, see the [Changelog](docs/CHANGELOG.md) or the [release notes](https://github.com/bruno-frederic/dctelnet/releases).
 
