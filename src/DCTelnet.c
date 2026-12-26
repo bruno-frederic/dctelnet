@@ -1435,6 +1435,11 @@ int main(int argc, char *argv[])
             STRPTR s = (argc == 3) ? argv[2] : "from Prefs";
             Printf("\"renderer\": \"%s\", \"renderTimeMS\": %ld", s, elapsedMS);
 
+            // The benchmark script starts DCTelnet multiple times.
+            // Its first run uses --test-speed <renderer> to select and save the renderer in the
+            // Prefs file, so subsequent runs from bench-renderer.rexx use that renderer.
+            // Since this option is intended for advanced users running benchmarks, the preferences
+            // must be saved UNCONDITIONALLY here.
             SavePrefs();
 
             returnCode = RETURN_OK;
