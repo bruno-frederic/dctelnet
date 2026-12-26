@@ -21,7 +21,7 @@ For regular Telnet and SSH sessions, it can also run in a **window on the Workbe
 
 ---
 
-## 🆕 What's new in 2.1-dev
+## 🆕 What's new in 2.5-dev
 
 <!-- TODO: At release time, list the five most important user-facing changes here. -->
 -
