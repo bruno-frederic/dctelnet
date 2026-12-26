@@ -41,7 +41,7 @@ Built with SAS/C Amiga Compiler 6.58 under AmigaOS 3.2 (dec 2025):
     DCTelnet.c 1024 Warning 317: possibly uninitialized variable "iconsig"
     DCTelnet.c 1030 Warning 317: possibly uninitialized variable "iconsig"
     DCTelnet.c 1037 Warning 317: possibly uninitialized variable "iconsig"
--> FIXME: indeed, this a real warning
+-> Indeed, this a real warning, fixed in commit 74b63fb5995f38d47a2533ec86b2d83c67a482bd
 
     DCTelnet.c 1977 Note 306: __inline function inlined: "CheckError"
 -> Note 306 is completely normal.
@@ -178,7 +178,7 @@ Actually, function arguments are specified in third_party\XPRotocol\xprotocol.do
     Xfer.c 444 Warning 317: possibly uninitialized variable "gs"
     Xfer.c 447 Warning 317: possibly uninitialized variable "gs"
     Xfer.c 449 Warning 317: possibly uninitialized variable "gs"
--> FIXME: indeed, this a real warning (and there is a bug in save of the address book)
+-> Indeed, this a real warning fixed in commit 197f81b6bf7ede3d4ee85bced1988d1f594f714d
 
 ---
 
@@ -199,7 +199,7 @@ Actually, function arguments are specified in third_party\XPRotocol\xprotocol.do
     guis.c 527 Warning 317: possibly uninitialized variable "conbook"
     guis.c 529 Warning 317: possibly uninitialized variable "conbook"
     guis.c 787 Warning 317: possibly uninitialized variable "ret"
--> FIXME: indeed, this a real warning (and there is a bug in save of the address book)
+-> Indeed, this a real warning fixed in commit 7a19e045c4f963e1ea56fe442e09c324a1ab3fc9
 
 ---
 

@@ -38,6 +38,11 @@ static struct SshBase *sshBase;
 
 extern const char SshLib_Name[], SshLib_IdString[];     /* ssh_romtag.asm */
 
+// Required by old Installer v2 (COPYLIB fails without $VER string).
+// Keep in sync with _SshLib_IdString in ssh_romtag.asm.
+// AmigaOS standard: <name> <version>.<revision> (<dd>.<mm>.<yyyy>)
+const char __ver[] = "$VER: ssh.library 1.0 (24.12.2026)";
+
 /* --- the entropy pool's lock (crypto/random.c, SSH_LIBRARY) --- */
 
 void Random_Lock(void)

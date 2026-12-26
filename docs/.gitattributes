@@ -1,2 +1,6 @@
 # Default: text files use LF (required for Amiga)
 *               text eol=lf
+
+# Generated from the Markdown docs by tools/sync_docs.py
+DCTelnet.readme linguist-generated=true
+DCTelnet.guide  linguist-generated=true

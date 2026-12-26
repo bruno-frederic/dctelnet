@@ -6,7 +6,7 @@
 #define STR_(x) #x
 #define STR(x) STR_(x)
 
-#define DCTELNET_VERSION "2.0-dev"
+#define DCTELNET_VERSION "2.1-dev"
 const char __ver[] = "$VER: DCTelnet " DCTELNET_VERSION " (" STR(AMIGADATE) ")";
 
 #ifndef BUILD_HASH
@@ -2589,7 +2589,7 @@ static LONG SpeedTest(void)
     freq = ReadEClock(&responseEndTime);
 
     elapsedMS = GetElapsedEClockMillis(&responseStartTime, &responseEndTime, freq);
-    LocalFmt("›0m›255B\r\nDuration: %ld milliseconds", elapsedMS);
+    LocalFmt("›0m›255B\r\nDuration: %ld milliseconds\r\n", elapsedMS);
 
     // Reset response time measurement:
     responseStartTime.ev_lo = 0; responseStartTime.ev_hi = 0;
@@ -2603,7 +2603,7 @@ static LONG SpeedTest(void)
         else
         {
             // Round to the nearest integer using integer arithmetic.
-            LONG lines_per_second = (2000000 + (elapsedMS >> 1)) / elapsedMS;
+            LONG lines_per_second = (200000 + (elapsedMS >> 1)) / elapsedMS;
 
             STRPTR rating;
 
@@ -3531,7 +3531,7 @@ static void Information(void)
                 nBytesReceived);
     }
     else
-        SimpleReq("Not isConnected");
+        SimpleReq("You better connect first.");
 }
 
 
@@ -4483,7 +4483,6 @@ static void GetWindowMsg(struct Window *wwin)
                                 register long r;
                                 strlcpy(buf, prefs.UploadPath, sizeof(buf));
                                 AddPart(buf, fbuf, sizeof(buf));
-                                SimpleReq(buf);
                                 fileHandle = Open(buf, MODE_OLDFILE);
                                 if(fileHandle)
                                 {

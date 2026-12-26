@@ -1,4 +1,4 @@
-; $VER: DCTelnet Installscript 2.0-dev (xx.x.20yy)
+; $VER: DCTelnet Installscript 2.1-dev (dd.mm.2027)
 
 (SET @app-name "DCTelnet")
 (SET @default-dest "SYS:")
@@ -51,6 +51,7 @@
 (SET #docsDir       (TACKON #destDir "Docs"))
 (SET #scIconsDir    (TACKON #destDir "SCIcons"))
 (SET #wbIconsDir    (TACKON #destDir "WBIcons"))
+(SET #sitesDir      (TACKON #destDir "Sites"))
 (SET #rexxDir       (TACKON #destDir "Rexx"))
 (SET @default-dest  #destDir)
 
@@ -122,6 +123,15 @@
     )
 )
 
+    (COPYFILES
+        (prompt    "Installing the DCTelnet per-BBS settings for starter book.")
+        (help @copyfiles-help)
+        (source "Sites")
+        (dest   #sitesDir)
+        (infos)
+        (confirm)
+        (all)            ; needed to copy whole directory
+    )
 
     (COPYFILES
         (prompt    "Installing the DCTelnet SCIcons (ANSI) icons.")
@@ -183,6 +193,18 @@
     )
 
     (COPYLIB
+        (prompt    "\n\nInstalling external Viewdata (Prestel) emulation support: xemviewdata.library")
+        (help    "\n\nExternal Viewdata (Prestel) emulation support.\n\n"
+            "Viewdata is a Videotex implementation. This library allows "
+            "connections to Prestel-style services, and its pages are "
+            "rendered as on a real Viewdata terminal."
+            )
+        (source "libs/xemviewdata.library")
+        (dest    "libs:")
+        (confirm)
+    )
+
+    (COPYLIB
         (prompt    "\n\nInstalling external terminal emulation support: xemvt340.library")
         (help    "\n\nExternal VT emulation support.\n\n"
             "If it is not already installed, it is recommended to do so."
@@ -206,13 +228,22 @@
         )
     )
     (transcript "ssh.library build for " #cpu ": " #SrcSsh)
+    ; The COPYLIB newname parameter is not supported by version 2 of Installer, so rename the file
+    ; before calling COPYLIB.
+    (COPYFILES
+        (prompt    "Renaming ssh.library for " #cpu " installation")
+        (help @copyfiles-help)
+        (source #SrcSsh)
+        (newname "ssh.library")
+        (dest    "T:")
+        (confirm)
+    )
     (COPYLIB
         (prompt    "\n\nInstalling SSH support for the " #cpu ": ssh.library")
         (help    "\n\nssh.library connects to SSH servers (Telnet replacement with encryption).\n\n"
             "DCTelnet works without it; only SSH connections need it."
             )
-        (source #SrcSsh)
-        (newname "ssh.library")
+        (source "T:ssh.library")
         (dest    "libs:")
         (confirm)
     )
