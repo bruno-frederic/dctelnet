@@ -30,7 +30,7 @@ COPY  FROM "build/package"                        TO RAM:             ALL
 COPY  FROM build/vbcc-68000-release/DCTelnet.68000  TO RAM:DCTelnet/DCTelnet
 COPY  FROM build/vbcc-68020-release/DCTelnet.68020  TO RAM:DCTelnet/DCTelnet.020
 MAKEDIR RAM:DCTelnet/Devs
-COPY  FROM ibmcon/ibmcon.device                     TO RAM:DCTelnet/Devs/ibmcon.device
+COPY  FROM src/third_party/ibmcon/ibmcon.device                   TO RAM:DCTelnet/Devs/ibmcon.device
 COPY  FROM src/third_party/xemviewdata/build/xemviewdata.library  TO RAM:DCTelnet/Libs/xemviewdata.library
 COPY  FROM src/sshlib/build/68000/ssh.library      TO RAM:DCTelnet/Libs/ssh.library.000
 COPY  FROM src/sshlib/build/68020/ssh.library      TO RAM:DCTelnet/Libs/ssh.library.020
