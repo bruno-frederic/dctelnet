@@ -350,9 +350,8 @@ install: $(TARGET_EXE) xemviewdata ibmcon sshlib | $(INSTALLDIR)
 clean: 68000_clean 68020_clean
 
 allclean:
-	$(MAKE) DEBUG=no clean
-	$(MAKE) DEBUG=yes clean
-#	TODO : clean ibmcon
+	-rm -r -f                        ../build/*cc-680?0-*/
+	$(MAKE) -C third_party/ibmcon       clean
 	$(MAKE) -C sshlib                   clean
 	$(MAKE) -C third_party/xemviewdata  clean
 

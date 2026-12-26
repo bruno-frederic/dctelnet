@@ -18,4 +18,7 @@ check: ibmcon.device
 	@rm -f .check-68000.asm .check-68000.device
 	@echo "[OK] ibmcon.device is plain 68000"
 
-.PHONY: all check
+clean:
+	rm -f ibmcon.device .check-68000.asm .check-68000.device
+
+.PHONY: all check clean

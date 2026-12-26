@@ -36,7 +36,7 @@ For the official build and CI procedure, use [Build and verify](#build-and-verif
 
 The following toolchains are not used by the official CI build:
 
-- **VBCC**: Bruno's custom [VBCC toolchain](https://github.com/bruno-frederic/vbcc-bin/tree/Bruno_toolchain) is still used on Windows, but starting with DCTelnet 2.0, it is being replaced. On Windows, WSL is preferred because the VBCC toolchain runs significantly faster from a WSL shell than from Windows PowerShell. WSL also improves interoperability with developers who currently contribute from Linux and macOS.
+- Bruno's custom [VBCC toolchain](https://github.com/bruno-frederic/vbcc-bin/tree/Bruno_toolchain) is being replaced starting with DCTelnet 2.0. Some parts of the build no longer work from native Windows PowerShell. The existing PowerShell-specific Makefile code remains for now; removing it would require broader changes. Windows developers are encouraged to build under Ubuntu in WSL, where **VBCC runs significantly faster** than from PowerShell. WSL also improves interoperability with developers who currently contribute from Linux and macOS.
 
 - **m68k-amigaos-gcc**: Support for this toolchain is currently in progress ([issue #55](https://github.com/bruno-frederic/dctelnet/issues/55)). DCTelnet 2.0 currently builds only partially with this toolchain.
 
