@@ -84,6 +84,12 @@ test: build/$(TEST_CPU)/ssh.library
 	$(VAMOS) -C $(VAMOS_CPU) -V sshtest:$(CURDIR)/build/test -V sshrec:$(abspath $(CURDIR)/../../tests/ssh_sessions) -a LIBS:sshtest:LIBS \
 		sshtest:ssh_lib_test sshrec:curve25519_password_rekey.bin
 
+docker-test:
+#TODO
+	docker run --rm  --volume "sshlib/:/test" --entrypoint "" \
+				"ghcr.io/sidick/volamos:v0.22.0" \
+			volamos /test/bench-mhz
+
 # The application's side: ../sshconn.c itself (DCTelnet.h and all) with the
 # requesters, console and sockets replaced (test/sshconn_test.c), run once
 # with ssh.library in LIBS: and once with an empty LIBS: (a directory of its
@@ -100,6 +106,9 @@ test-conn: build/$(TEST_CPU)/ssh.library
 	$(VAMOS) -C $(VAMOS_CPU) -V sshtest:$(CURDIR)/build/test -a LIBS:sshtest:LIBS sshtest:sshconn_test present
 	cp build/test/sshconn_test build/test-nolib/sshconn_test
 	$(VAMOS) -C $(VAMOS_CPU) -V sshtest:$(CURDIR)/build/test-nolib -a LIBS:sshtest:LIBS sshtest:sshconn_test missing
+
+docker-test-conn:
+#TODO with volamos
 
 clean:
 	rm -rf build
