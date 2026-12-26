@@ -248,11 +248,10 @@ ibmcon:
 CI_VBCC := /opt/vbcc
 CI_SDK  := /opt/sdk
 
-# ssh.library for every CPU (src/sshlib). The builder's vbcc and NDK replace
-# the Homebrew defaults; clean first because build/aos68k.cfg holds the NDK path.
+# ssh.library for every CPU. The builder's vbcc and NDK replace the sshlib Makefile defaults.
 sshlib:
 	$(info =========================== make sshlib ==================================)
-	$(DOCKER_RUN) make -C sshlib clean all VBCC=$(CI_VBCC) NDK=$(CI_SDK)/NDK3.2/Include_H
+	$(DOCKER_RUN) make -C sshlib all VBCC=$(CI_VBCC) NDK=$(CI_SDK)/NDK3.2/Include_H
 
 tests:
 	$(info =========================== make tests ==================================)
