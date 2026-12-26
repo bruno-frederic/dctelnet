@@ -18,7 +18,7 @@
 # make ibmcon             ->  build ibmcon.device binary with VASM inside the Docker build container
 # make DEBUG=yes clean    ->  clean debug binaries
 # make clean              ->  clean release binaries
-# make allclean           ->  clean debug & release binaries, sshlib, xemviewdata
+# make allclean           ->  clean debug & release binaries, ibmcon, sshlib, xemviewdata
 # make docs-check         ->  check that docs/DCTelnet.readme and DCTelnet.guide are up to date
 #
 # Tested on Windows with:
@@ -241,7 +241,7 @@ endif
 
 ibmcon:
 	$(info =========================== make ibmcon ==================================)
-	$(DOCKER_RUN) make -C ../ibmcon
+	$(DOCKER_RUN) make -C third_party/ibmcon
 
 # Where the builder keeps vbcc and the SDKs: the Docker image paths by default.
 # "make host-ci" points them at a host copy of the same toolchain.
@@ -302,7 +302,7 @@ endif
 	@echo ---
 
 .PHONY: check-submodules
-all 68000 68020 docker-debug docker-release package build tests install xemviewdata: | check-submodules
+all 68000 68020 docker-debug docker-release package build tests install ibmcon xemviewdata: | check-submodules
 check-submodules:
 	$(eval OUTPUT := $(shell git submodule status --recursive))
 	$(eval OUTDATED := $(filter +% -% U%, $(OUTPUT)))
@@ -345,7 +345,7 @@ install: $(TARGET_EXE) xemviewdata ibmcon sshlib | $(INSTALLDIR)
 	$(CP) $(TARGET_EXE) $(INSTALLDIR)/$(TARGET)
 	$(CP) sshlib/build/68000/ssh.library  $(INSTALLDIR)/Libs/ssh.library
 	$(CP) third_party/xemviewdata/build/xemviewdata.library $(INSTALLDIR)/Libs
-	$(CP) ../ibmcon/ibmcon.device $(INSTALLDIR)/Devs
+	$(CP) third_party/ibmcon/ibmcon.device                  $(INSTALLDIR)/Devs
 
 clean: 68000_clean 68020_clean
 
