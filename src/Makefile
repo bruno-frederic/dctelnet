@@ -338,13 +338,18 @@ $(INSTALLDIR):
 	@echo "------------- mkdir $@ --------------------"
 	$(MKDIR) $@
 
-# Slow; for regular development on DCTelnet, "make DEBUG=yes docker-debug ibmcon install" is much faster.
 install: $(TARGET_EXE) xemviewdata ibmcon sshlib | $(INSTALLDIR)
 	@echo "------------- $@ $^ --------------------"
 	$(CP) $(TARGET_EXE) $(INSTALLDIR)/$(TARGET)
 	$(CP) sshlib/build/68000/ssh.library  $(INSTALLDIR)/Libs/ssh.library
 	$(CP) third_party/xemviewdata/build/xemviewdata.library $(INSTALLDIR)/Libs
 	$(CP) third_party/ibmcon/ibmcon.device                  $(INSTALLDIR)/Devs
+
+# Much faster build for regular development on DCTelnet:
+install-debug: docker-debug install
+# FIXME Ça essaie de build la version release : ../build/vbcc-68000-release/DCTelnet.o
+	$(MAKE) docker-debug DEBUG=yes install
+
 
 clean: 68000_clean 68020_clean
 
