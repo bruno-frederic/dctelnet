@@ -253,12 +253,13 @@ CI_SDK  := /opt/sdk
 # ssh.library for every CPU. The builder's vbcc and NDK replace the sshlib/Makefile defaults.
 sshlib:
 	$(info =========================== make sshlib ==================================)
-	$(DOCKER_RUN) make -C sshlib all VBCC=$(CI_VBCC) NDK=$(CI_SDK)/NDK3.2/Include_H
+	$(DOCKER_RUN) make -C sshlib all VBCC=$(CI_VBCC) NDK32_INC=$(CI_SDK)/NDK3.2/Include_H
 
 tests:
 	$(info =========================== make tests ==================================)
 	$(DOCKER_RUN) make -C ../tests
 	$(DOCKER_RUN) make -C third_party/xemviewdata  test
+	$(DOCKER_RUN) make -C sshlib test
 
 package:
 	$(info =========================== make package ==================================)
