@@ -339,13 +339,26 @@ $(INSTALLDIR):
 	@echo "------------- mkdir $@ --------------------"
 	$(MKDIR) $@
 
-# Slow; for regular development on DCTelnet, "make DEBUG=yes docker-debug ibmcon install" is much faster.
-install: $(TARGET_EXE) xemviewdata ibmcon sshlib | $(INSTALLDIR)
+# This target builds only the 68000 release binaries:
+.PHONY: install
+install: $(TARGET_EXE) install-libs | $(INSTALLDIR)
 	@echo "------------- $@ $^ --------------------"
 	$(CP) $(TARGET_EXE) $(INSTALLDIR)/$(TARGET)
-	$(CP) sshlib/build/68000/ssh.library  $(INSTALLDIR)/Libs/ssh.library
+
+.PHONY: install-libs
+install-libs: xemviewdata ibmcon sshlib | $(INSTALLDIR)
+	@echo "------------- $@ $^ --------------------"
+	$(MKDIR) $(INSTALLDIR)/Libs $(INSTALLDIR)/Devs
+	$(CP) sshlib/build/$(CPU)/ssh.library                   $(INSTALLDIR)/Libs
 	$(CP) third_party/xemviewdata/build/xemviewdata.library $(INSTALLDIR)/Libs
 	$(CP) third_party/ibmcon/ibmcon.device                  $(INSTALLDIR)/Devs
+
+# Faster target for repeated DCTelnet development builds (only 68000 debug binaries):
+.PHONY: install-debug
+install-debug: override CPU := 68000
+install-debug: docker-debug install-libs
+	$(CP) ../build/$(TOOLCHAIN)-68000-debug/$(TARGET).68000 $(INSTALLDIR)/$(TARGET)
+
 
 clean: 68000_clean 68020_clean
 
