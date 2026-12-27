@@ -126,6 +126,7 @@ ifeq ($(TOOLCHAIN),vbcc)
 #	Do not use spaces, which causes problems:
 	COMPILER_STRING := VBCC-$(word 2,$(shell vbccm68k 2>$(NULL)))
 #	VBCC's customized headers MUST take priority over the NDK, ReqTools, and project headers:
+#	Force this include order here, since it is simpler than customising VBCC's aos68k config file.
 	INCLUDES        := -I$(VBCC)/targets/m68k-amigaos/include  $(INCLUDES)  -Ithird_party/ReqTools/include
 	WARN            := -warn=-1 "-dontwarn=163,166,167,168,170,307,65" -warnings-as-errors	# TODO re-enable warning #65
 	CFLAGS          := +aos68k $(WARN) -cpu=$(CPU)
@@ -248,11 +249,10 @@ ibmcon:
 CI_VBCC := /opt/vbcc
 CI_SDK  := /opt/sdk
 
-# ssh.library for every CPU (src/sshlib). The builder's vbcc and NDK replace
-# the Homebrew defaults; clean first because build/aos68k.cfg holds the NDK path.
+# ssh.library for every CPU. The builder's vbcc and NDK replace the sshlib/Makefile defaults.
 sshlib:
 	$(info =========================== make sshlib ==================================)
-	$(DOCKER_RUN) make -C sshlib clean all VBCC=$(CI_VBCC) NDK=$(CI_SDK)/NDK3.2/Include_H
+	$(DOCKER_RUN) make -C sshlib all VBCC=$(CI_VBCC) NDK=$(CI_SDK)/NDK3.2/Include_H
 
 tests:
 	$(info =========================== make tests ==================================)
