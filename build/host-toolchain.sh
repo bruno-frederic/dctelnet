@@ -29,11 +29,12 @@ fi
 DEST=${1:-$DEFAULT_DEST}
 OPT="$DEST/opt"
 
-VBCC_URL=http://phoenix.owl.de/tags/vbcc0_9hP3.tar.gz
+# The author's site no longer serves these versions; the checksums are unchanged.
+VBCC_URL=https://web.archive.org/web/20240318215051id_/http://phoenix.owl.de/tags/vbcc0_9hP3.tar.gz
 VBCC_SHA=cc5571f36ff63158f31b2757c5374b636e073451e147f05575307d56572d9029
-VASM_URL=http://phoenix.owl.de/tags/vasm2_0f.tar.gz
+VASM_URL=https://web.archive.org/web/20260801103915id_/http://phoenix.owl.de/tags/vasm2_0f.tar.gz
 VASM_SHA=c84b2de1cbb87831795fe64a85c5d9a7002a766e3a7c30b0a2d7d5e99d878f49
-VLINK_URL=http://phoenix.owl.de/tags/vlink0_18a.tar.gz
+VLINK_URL=https://todi.se/brew/vlink/0.18a/vlink.tar.gz
 VLINK_SHA=8d151cdd30a4feb575a364e68810c2bc300fe1a7c074dbbee6fd1175a6c5bfae
 
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/dctelnet-toolchain.XXXXXX")
