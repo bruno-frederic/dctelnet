@@ -3,8 +3,8 @@
 #   make all          ->  build/68000/ssh.library and build/68020/ssh.library
 #   make docker-all   ->  run the "all" target inside the Docker builder image
 #   make 68020        ->  one CPU
-#   make test         ->  build and test 68000 with local vbcc and volamos
-#   make docker-test  ->  build and test 68000 inside Docker
+#   make test         ->  build and test every CPU with local vbcc and volamos
+#   make docker-test  ->  build and test every CPU inside Docker
 #   make clean
 #
 # Needs vbcc (vc, vasmm68k_mot, vlink; VBCC below), the NDK 3.2 headers (NDK32_INC below) and Volamos
@@ -109,30 +109,37 @@ test-conn-legacy: build/$(TEST_CPU)/ssh.library
 	cp build/test/sshconn_test build/test-nolib/sshconn_test
 	$(VAMOS) -C $(VAMOS_CPU) -V sshtest:$(CURDIR)/build/test-nolib -a LIBS:sshtest:LIBS sshtest:sshconn_test missing
 
+test: $(addprefix test-cpu-,$(CPUS))
+	@test -n "$(strip $(CPUS))" || { echo "CPUS must not be empty" >&2; exit 1; }
+
 # Volamos test target, used by DCTelnet CI. It supports all CPU models, including the 68060.
 # Volamos expects the executable's host filesystem path, not an Amiga path.
-test: build/$(TEST_CPU)/ssh.library
-	@echo "=========================== Test $(TEST_CPU) =================================="
-	@mkdir -p build/test/$(TEST_CPU)/LIBS build/test-nolib/$(TEST_CPU)/LIBS
-	@cp build/$(TEST_CPU)/ssh.library build/test/$(TEST_CPU)/LIBS/ssh.library
+define CPU_TEST_RULES
+.PHONY: test-cpu-$(1)
+test-cpu-$(1): build/$(1)/ssh.library
+	@echo "=========================== Test $1 =================================="
+	@mkdir -p build/test/$(1)/LIBS build/test-nolib/$(1)/LIBS
+	@cp build/$(1)/ssh.library build/test/$(1)/LIBS/ssh.library
 
 	@echo "--- Checks the SSH library API and the start of a recorded SSH session: ---"
-	vc $(CFLAGS) -cpu=$(TEST_CPU) -Iinclude -o build/test/$(TEST_CPU)/ssh_lib_test test/ssh_lib_test.c
-	volamos --cpu $(TEST_CPU) -V sshtest:build/test/$(TEST_CPU) -V sshrec:../../tests/ssh_sessions -a LIBS:sshtest:LIBS \
-		build/test/$(TEST_CPU)/ssh_lib_test sshrec:curve25519_password_rekey.bin
+	vc $$(CFLAGS) -cpu=$(1) -Iinclude -o build/test/$(1)/ssh_lib_test test/ssh_lib_test.c
+	volamos --cpu $(1) -V sshtest:build/test/$(1) -V sshrec:../../tests/ssh_sessions -a LIBS:sshtest:LIBS \
+		build/test/$(1)/ssh_lib_test sshrec:curve25519_password_rekey.bin
 
 #	The application's side:
 	@echo "--- Checks that the application starts and closes an SSH session using the library: ---"
-	vc +aos68k $(WARN) -O3 -cpu=$(TEST_CPU) -DBUILD_HASH=test -DCOMPILER_STRING=test $(APP_INC) -Iinclude \
-		-I$(VBCC)/targets/m68k-amigaos/include -I$(NDK32_INC) \
-		-o build/test/$(TEST_CPU)/sshconn_test test/sshconn_test.c $(SRC)/sshconn.c $(SRC)/knownhosts.c
-	volamos --cpu $(TEST_CPU) -V sshtest:build/test/$(TEST_CPU) -a LIBS:sshtest:LIBS \
-		build/test/$(TEST_CPU)/sshconn_test present
+	vc +aos68k $$(WARN) -O3 -cpu=$(1) -DBUILD_HASH=test -DCOMPILER_STRING=test $$(APP_INC) -Iinclude \
+		-I$$(VBCC)/targets/m68k-amigaos/include -I$$(NDK32_INC) \
+		-o build/test/$(1)/sshconn_test test/sshconn_test.c $$(SRC)/sshconn.c $$(SRC)/knownhosts.c
+	volamos --cpu $(1) -V sshtest:build/test/$(1) -a LIBS:sshtest:LIBS \
+		build/test/$(1)/sshconn_test present
 
 	@echo "--- Checks that the app reports a missing library without attempting a connection: ---"
-	@cp build/test/$(TEST_CPU)/sshconn_test build/test-nolib/$(TEST_CPU)/sshconn_test
-	volamos --cpu $(TEST_CPU) -V sshtest:build/test-nolib/$(TEST_CPU) -a LIBS:sshtest:LIBS \
-		build/test-nolib/$(TEST_CPU)/sshconn_test missing
+	@cp build/test/$(1)/sshconn_test build/test-nolib/$(1)/sshconn_test
+	volamos --cpu $(1) -V sshtest:build/test-nolib/$(1) -a LIBS:sshtest:LIBS \
+		build/test-nolib/$(1)/sshconn_test missing
+endef
+$(foreach c,$(CPUS),$(eval $(call CPU_TEST_RULES,$(c))))
 
 clean:
 	rm -rf build
