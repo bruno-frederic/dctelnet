@@ -1,3 +1,4 @@
+<!-- Included in the generated DCTelnet.guide by tools/sync_docs.py -->
 # Using DCTelnet
 
 **Contents**

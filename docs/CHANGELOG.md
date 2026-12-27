@@ -1,3 +1,4 @@
+<!-- Included in the generated DCTelnet.guide by tools/sync_docs.py -->
 # Changelog
 
 ## DCTelnet 2.1-dev
