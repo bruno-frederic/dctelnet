@@ -114,7 +114,8 @@ else
 endif
 
 ifeq ($(TOOLCHAIN),vbcc)
-	BUILDER_IMAGE := walkero/docker4amigavbcc:m68k-amigaos-2.0.0
+#	Image based on walkero/docker4amigavbcc, with only the Volamos binary added for tests:
+	BUILDER_IMAGE ?= ghcr.io/bruno-frederic/vbcc-builder:2.0.0-volamos-0.28.0
 
   ifeq ($(MAKECMDGOALS),build)
     ifeq ($(strip $(VBCC)),)
@@ -279,6 +280,7 @@ host-ci: host-toolchain-check ci
 
 host-toolchain-check:
 	@test -x $(HOST_TOOLCHAIN)/opt/vbcc/bin/vbccm68k || { echo "No host toolchain in $(HOST_TOOLCHAIN): run sh ../build/host-toolchain.sh"; exit 1; }
+	@command -v volamos >/dev/null || { echo "Volamos not found in PATH. Install it: https://sidick.github.io/volamos/latest/Installation/" >&2; exit 1; }
 
 # for debugging builder container
 enter-builder: INTERACTIVE := --interactive --tty

@@ -19,7 +19,8 @@
 
 set -eu
 
-IMAGE=walkero/docker4amigavbcc:m68k-amigaos-2.0.0
+# Image based on walkero/docker4amigavbcc, with only the Volamos binary added for tests:
+IMAGE=ghcr.io/bruno-frederic/vbcc-builder:2.0.0-volamos-0.28.0
 
 if [ "$(uname -s)" = Darwin ]; then
 	DEFAULT_DEST="$HOME/Library/Caches/dctelnet-toolchain"
@@ -94,3 +95,5 @@ cp "$WORK/vbcc/vbcc/bin/vc" "$WORK/vbcc/vbcc/bin/vbccm68k" \
 	"$WORK/vasm/vasm/vasmm68k_mot" "$WORK/vlink/vlink/vlink" "$OPT/vbcc/bin/"
 
 echo "Host toolchain installed in $DEST"
+echo "Install Volamos and make sure it is on PATH for make host-ci:"
+echo "https://sidick.github.io/volamos/latest/Installation/"
