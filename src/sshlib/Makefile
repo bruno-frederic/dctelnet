@@ -36,6 +36,7 @@ CFLAGS := +aos68k $(WARN) -O3 -speed -DSSH_LIBRARY -DBN_ASM \
 ENGINE_CFLAGS := -maxoptpasses=100
 
 ENGINE_C := $(SRC)/ssh.c $(wildcard $(SRC)/crypto/*.c)
+SSH_HEADERS := include/libraries/ssh.h $(SRC)/ssh.h $(wildcard $(SRC)/crypto/*.h)
 
 .PHONY: all clean test test-conn $(CPUS)
 all: $(CPUS)
@@ -61,11 +62,11 @@ build/$(1)/bn_muladd.o: $(SRC)/crypto/bn_muladd.s
 	@mkdir -p build/$(1)
 	vasmm68k_mot -quiet -Fhunk -nowarn=62 $$(ASFLAGS_$(1)) -o $$@ $$<
 
-build/$(1)/ssh_%.o: ssh_%.c include/libraries/ssh.h $(SRC)/ssh.h
+build/$(1)/ssh_%.o: ssh_%.c $$(SSH_HEADERS)
 	@mkdir -p build/$(1)
 	vc $$(CFLAGS) -cpu=$(1) -c -o $$@ $$<
 
-build/$(1)/engine/%.o: $(SRC)/%.c include/libraries/ssh.h
+build/$(1)/engine/%.o: $(SRC)/%.c $$(SSH_HEADERS)
 	@mkdir -p $$(dir $$@)
 	vc $$(CFLAGS) $$(ENGINE_CFLAGS) -cpu=$(1) -c -o $$@ $$<
 endef
