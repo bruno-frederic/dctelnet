@@ -13,14 +13,23 @@
 # bn_muladd.s; bignum.c picks the 16-bit one at run time on the 68000 and
 # the 68060 (Bn_HasMul64), so no variant needs its own assembler source.
 # "?=" lets an environment variable or command line value override it.
-VBCC ?= /opt/homebrew/opt/vbcc
-NDK32_INC ?= /Users/spot/Code/UP-Term/vtcon/vendor/ndk-3.2r4-Include_H
 VAMOS ?= vamos
 
 # Image based on walkero/docker4amigavbcc, with only the Volamos binary added for tests:
 BUILDER_IMAGE ?= ghcr.io/bruno-frederic/vbcc-builder:2.0.0-volamos-0.28.0
 
-export VBCC
+.DEFAULT_GOAL := all
+
+# Goals that do not need VBCC or the NDK; all other goals require both.
+GOALS_EXCEPTIONS := docker-% clean FORCE
+ifneq ($(filter-out $(GOALS_EXCEPTIONS),$(or $(MAKECMDGOALS),$(.DEFAULT_GOAL))),)
+  ifeq ($(strip $(VBCC)),)
+    $(error VBCC environment variable is not set. Set it to your VBCC installation directory)
+  endif
+  ifeq ($(strip $(NDK32_INC)),)
+    $(error NDK32_INC environment variable is not set. Set it to your AmgiaOS 3.2 NDK Include_H directory.)
+  endif
+endif
 
 CPUS := 68000 68020 68040 68060
 SRC  := ..
