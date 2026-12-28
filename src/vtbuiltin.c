@@ -42,7 +42,7 @@ static enum vt_font_enc vtGlyphEnc;
  * 0 is the live grid. Grid row y shows engine row y - vtScrollOff. */
 static int vtScrollOff;
 
-/* Engine scrollback lines: on in a first run's prefs (Prefs_FirstRunState());
+/* Engine scrollback lines: off in a first run's prefs (Prefs_FirstRunState());
  * with the preference off the engine allocates none. */
 static int VtScrollbackCap(void)
 {

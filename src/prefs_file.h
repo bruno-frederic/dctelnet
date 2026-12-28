@@ -66,9 +66,8 @@ UWORD *Prefs_Palette(struct PrefsStruct *p);
 
 /*
  * The State of a first run (no prefs file, or an invalid State in it):
- * full screen, scrollback history on (as DCTelnet 1.x had it, so
- * Shift+Page Up scrolls back from the start), and rendererBits, the
- * renderer for this CPU (Renderer_DefaultForCpu()).
+ * full screen, scrollback history off (it costs a 68000 memory and speed),
+ * and rendererBits, the renderer for this CPU (Renderer_DefaultForCpu()).
  */
 ULONG Prefs_FirstRunState(ULONG rendererBits);
 
