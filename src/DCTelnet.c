@@ -3210,7 +3210,10 @@ int main(int argc, char *argv[])
 
             // After the reopen, so the connect sees the entry's display settings.
             if (pendingConnect.active)
+            {
                 RunPendingConnect();
+                SetSignal(RexxSig(), RexxSig());    // the ARexx commands kept meanwhile
+            }
         }
     } /* -- end of main loop -- */
 
@@ -3847,7 +3850,11 @@ static void RexxMessages(void)
 {
     struct Message *msg;
 
-    while (rexxPort && (msg = GetMsg(rexxPort)))
+    // CONNECT is replied before the main loop connects. The script's next
+    // command waits in the port until then: it found no connection and
+    // failed (RC 10). Iconified, nothing connects: the commands run.
+    while (rexxPort && !(pendingConnect.active && STATE_IS_NOT(APP_ICONIFIED))
+           && (msg = GetMsg(rexxPort)))
     {
         if (IsRexxMsg((struct RexxMsg *)msg))
             RexxCommand((struct RexxMsg *)msg);

@@ -10,7 +10,7 @@
 
 **Bug Fixes:**
 
--
+- ARexx: WAITFOR, SEND and SENDLN sent right after CONNECT no longer fail with RC 10; they wait until the connection is made (#96)
 -
 -
 
