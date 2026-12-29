@@ -18,7 +18,7 @@
 # make ibmcon             ->  build ibmcon.device binary with VASM inside the Docker build container
 # make DEBUG=yes clean    ->  clean debug binaries
 # make clean              ->  clean release binaries
-# make allclean           ->  clean debug & release binaries, sshlib, xemviewdata
+# make allclean           ->  clean debug & release binaries, ibmcon, sshlib, xemviewdata
 # make docs-check         ->  check that docs/DCTelnet.readme and DCTelnet.guide are up to date
 #
 # Tested on Windows with:
@@ -114,7 +114,8 @@ else
 endif
 
 ifeq ($(TOOLCHAIN),vbcc)
-	BUILDER_IMAGE := walkero/docker4amigavbcc:m68k-amigaos-2.0.0
+#	Image based on walkero/docker4amigavbcc, with only the Volamos binary added for tests:
+	BUILDER_IMAGE ?= ghcr.io/bruno-frederic/vbcc-builder:2.0.0-volamos-0.28.0
 
   ifeq ($(MAKECMDGOALS),build)
     ifeq ($(strip $(VBCC)),)
@@ -126,6 +127,7 @@ ifeq ($(TOOLCHAIN),vbcc)
 #	Do not use spaces, which causes problems:
 	COMPILER_STRING := VBCC-$(word 2,$(shell vbccm68k 2>$(NULL)))
 #	VBCC's customized headers MUST take priority over the NDK, ReqTools, and project headers:
+#	Force this include order here, since it is simpler than customising VBCC's aos68k config file.
 	INCLUDES        := -I$(VBCC)/targets/m68k-amigaos/include  $(INCLUDES)  -Ithird_party/ReqTools/include
 	WARN            := -warn=-1 "-dontwarn=163,166,167,168,170,307,65" -warnings-as-errors	# TODO re-enable warning #65
 	CFLAGS          := +aos68k $(WARN) -cpu=$(CPU)
@@ -241,23 +243,23 @@ endif
 
 ibmcon:
 	$(info =========================== make ibmcon ==================================)
-	$(DOCKER_RUN) make -C ../ibmcon
+	$(DOCKER_RUN) make -C third_party/ibmcon
 
 # Where the builder keeps vbcc and the SDKs: the Docker image paths by default.
 # "make host-ci" points them at a host copy of the same toolchain.
 CI_VBCC := /opt/vbcc
 CI_SDK  := /opt/sdk
 
-# ssh.library for every CPU (src/sshlib). The builder's vbcc and NDK replace
-# the Homebrew defaults; clean first because build/aos68k.cfg holds the NDK path.
+# ssh.library for every CPU. The builder's vbcc and NDK replace the sshlib/Makefile defaults.
 sshlib:
 	$(info =========================== make sshlib ==================================)
-	$(DOCKER_RUN) make -C sshlib clean all VBCC=$(CI_VBCC) NDK=$(CI_SDK)/NDK3.2/Include_H
+	$(DOCKER_RUN) make -C sshlib all VBCC=$(CI_VBCC) NDK32_INC=$(CI_SDK)/NDK3.2/Include_H
 
 tests:
 	$(info =========================== make tests ==================================)
 	$(DOCKER_RUN) make -C ../tests
 	$(DOCKER_RUN) make -C third_party/xemviewdata  test
+	$(DOCKER_RUN) make -C sshlib test
 
 package:
 	$(info =========================== make package ==================================)
@@ -279,6 +281,7 @@ host-ci: host-toolchain-check ci
 
 host-toolchain-check:
 	@test -x $(HOST_TOOLCHAIN)/opt/vbcc/bin/vbccm68k || { echo "No host toolchain in $(HOST_TOOLCHAIN): run sh ../build/host-toolchain.sh"; exit 1; }
+	@command -v volamos >/dev/null || { echo "Volamos not found in PATH. Install it: https://sidick.github.io/volamos/latest/Installation/" >&2; exit 1; }
 
 # for debugging builder container
 enter-builder: INTERACTIVE := --interactive --tty
@@ -302,7 +305,7 @@ endif
 	@echo ---
 
 .PHONY: check-submodules
-all 68000 68020 docker-debug docker-release package build tests install xemviewdata: | check-submodules
+all 68000 68020 docker-debug docker-release package build tests install ibmcon xemviewdata: | check-submodules
 check-submodules:
 	$(eval OUTPUT := $(shell git submodule status --recursive))
 	$(eval OUTDATED := $(filter +% -% U%, $(OUTPUT)))
@@ -339,20 +342,32 @@ $(INSTALLDIR):
 	@echo "------------- mkdir $@ --------------------"
 	$(MKDIR) $@
 
-# Slow; for regular development on DCTelnet, "make DEBUG=yes docker-debug ibmcon install" is much faster.
-install: $(TARGET_EXE) xemviewdata ibmcon sshlib | $(INSTALLDIR)
+# This target builds only the 68000 release binaries:
+.PHONY: install
+install: $(TARGET_EXE) install-libs | $(INSTALLDIR)
 	@echo "------------- $@ $^ --------------------"
 	$(CP) $(TARGET_EXE) $(INSTALLDIR)/$(TARGET)
-	$(CP) sshlib/build/68000/ssh.library  $(INSTALLDIR)/Libs/ssh.library
+
+.PHONY: install-libs
+install-libs: xemviewdata ibmcon sshlib | $(INSTALLDIR)
+	@echo "------------- $@ $^ --------------------"
+	$(MKDIR) $(INSTALLDIR)/Libs $(INSTALLDIR)/Devs
+	$(CP) sshlib/build/$(CPU)/ssh.library                   $(INSTALLDIR)/Libs
 	$(CP) third_party/xemviewdata/build/xemviewdata.library $(INSTALLDIR)/Libs
-	$(CP) ../ibmcon/ibmcon.device $(INSTALLDIR)/Devs
+	$(CP) third_party/ibmcon/ibmcon.device                  $(INSTALLDIR)/Devs
+
+# Faster target for repeated DCTelnet development builds (only 68000 debug binaries):
+.PHONY: install-debug
+install-debug: override CPU := 68000
+install-debug: docker-debug install-libs
+	$(CP) ../build/$(TOOLCHAIN)-68000-debug/$(TARGET).68000 $(INSTALLDIR)/$(TARGET)
+
 
 clean: 68000_clean 68020_clean
 
 allclean:
-	$(MAKE) DEBUG=no clean
-	$(MAKE) DEBUG=yes clean
-#	TODO : clean ibmcon
+	-rm -r -f                        ../build/*cc-680?0-*/
+	$(MAKE) -C third_party/ibmcon       clean
 	$(MAKE) -C sshlib                   clean
 	$(MAKE) -C third_party/xemviewdata  clean
 

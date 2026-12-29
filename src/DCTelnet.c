@@ -2856,7 +2856,7 @@ int main(int argc, char *argv[])
 
     // Workaround for connection freeze after changing display settings: ibmcon.device before
     // 1.8 frees signal bit 31 when being closed (its UnitClose deleted the handler's port in our
-    // task, issue #3). ibmcon 1.8 and later (built from ibmcon/) fix it; the reservation stays
+    // task, issue #3). ibmcon 1.8 and later (built from src/third_party/ibmcon/) fix it; the reservation stays
     // for every older ibmcon -- the one in the package's Devs drawer, one in DEVS:, one still
     // in memory and in use elsewhere, which DCTelnet then shares.
     dontUseSig31 = AllocSignal(31L);
