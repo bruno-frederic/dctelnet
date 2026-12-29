@@ -66,23 +66,23 @@ build/$(1)/ssh.library: build/$(1)/ssh_romtag.o build/$(1)/ssh_lib.o build/$(1)/
 	@echo "[OK] $$@ ($$$$(wc -c < $$@) bytes)"
 
 # The ROM tag first: no startup code, the first hunk starts with it.
-build/$(1)/ssh_romtag.o: ssh_romtag.asm
+build/$(1)/ssh_romtag.o: ssh_romtag.asm Makefile
 	@mkdir -p build/$(1)
 	vasmm68k_mot -quiet -Fhunk $$(ASFLAGS_$(1)) -o $$@ $$<
 
-build/$(1)/ssh_div.o: ssh_div.asm
+build/$(1)/ssh_div.o: ssh_div.asm Makefile
 	@mkdir -p build/$(1)
 	vasmm68k_mot -quiet -Fhunk $$(ASFLAGS_$(1)) -o $$@ $$<
 
-build/$(1)/bn_muladd.o: $(SRC)/crypto/bn_muladd.s
+build/$(1)/bn_muladd.o: $(SRC)/crypto/bn_muladd.s Makefile
 	@mkdir -p build/$(1)
 	vasmm68k_mot -quiet -Fhunk -nowarn=62 $$(ASFLAGS_$(1)) -o $$@ $$<
 
-build/$(1)/ssh_%.o: ssh_%.c $$(SSH_HEADERS)
+build/$(1)/ssh_%.o: ssh_%.c $$(SSH_HEADERS) Makefile
 	@mkdir -p build/$(1)
 	vc $$(CFLAGS) -cpu=$(1) -c -o $$@ $$<
 
-build/$(1)/engine/%.o: $(SRC)/%.c $$(SSH_HEADERS)
+build/$(1)/engine/%.o: $(SRC)/%.c $$(SSH_HEADERS) Makefile
 	@mkdir -p $$(dir $$@)
 	vc $$(CFLAGS) $$(ENGINE_CFLAGS) -cpu=$(1) -c -o $$@ $$<
 endef
