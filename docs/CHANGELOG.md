@@ -12,7 +12,7 @@
 
 -
 -
--
+- No more freeze when waiting for network data returns an error (#89)
 
 **Internal Improvements**
 
