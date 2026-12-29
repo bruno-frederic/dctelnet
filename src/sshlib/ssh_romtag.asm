@@ -1,7 +1,7 @@
 ; sshlib/ssh_romtag.asm -- the ROM tag of ssh.library. It must be first in the
 ; file (link it before every other object): AmigaOS finds the library by
 ; scanning the first hunk for it, and there is no startup code. Same layout as
-; ibmcon/ibmcon.device.bugfixed.asm (RTF_AUTOINIT), with NT_LIBRARY.
+; src/third_party/ibmcon/ibmcon.device.bugfixed.asm (RTF_AUTOINIT), with NT_LIBRARY.
 ; The InitTable (base size, vectors, init routine) is in ssh_lib.c.
         xref    _SshLib_InitTable
         xdef    _SshLib_Name
