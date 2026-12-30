@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# Serialize releases so a dev cleanup never races with another release being published
+concurrency:
+  group: release-cleanup
+  cancel-in-progress: false
+
 jobs:
   build:
     uses: ./.github/workflows/build.yml
@@ -29,6 +34,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # DCTelnet.lha -> DCTelnet-<tag>.lha
+          for f in dist/*.lha; do
+            mv "$f" "${f%.lha}-$GITHUB_REF_NAME.lha"
+          done
           gh release create "$GITHUB_REF_NAME" dist/*.lha \
             --title "$GITHUB_REF_NAME" --generate-notes --prerelease
 
+      - name: Delete previous dev pre-release
+        if: contains(github.ref_name, '-dev.')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          old=$(gh release list --limit 50 --json tagName --jq '.[].tagName' \
+            | grep -- '-dev\.' | grep -vx "$GITHUB_REF_NAME" | head -n 1)
+          [ -z "$old" ] || gh release delete "$old" --cleanup-tag --yes
